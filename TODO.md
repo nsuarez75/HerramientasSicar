@@ -24,5 +24,5 @@ Los errores y peticiones nuevas van como issues de GitHub. Aquí, lo que queda a
 
 - Probar con TIA: escanear un PLC, importar los DB y comprobar el diagnóstico en el PLC tras reinicializarlos.
 - Probar en TIA el AWL de las casillas variantes (sintaxis y que el FB421/FB422 lea el valor escrito).
-- DB con miembros de estaciones que no tiene el PLC (sin FB de secuencia ni llamadas): se avisan y no se generan; falta
-  decidir si se ofrece vaciarlos.
+- DB con miembros de estaciones que no tiene el PLC (sin FB de secuencia ni llamadas): se avisan y no se generan. De
+  momento se dejan así, sin opción de vaciarlos (decidido el 2026-12-03).
