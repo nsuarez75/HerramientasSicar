@@ -270,7 +270,7 @@ namespace HerramientasSICAR
             ["{0}: {1} uso(s) de {2} renumerados. Guarda el proyecto en TIA para conservarlos."] = "{0}: {1} use(s) of {2} renumbered. Save the project in TIA to keep them.",
             ["No se encontró el array '{0}' en el bloque."] = "Array '{0}' was not found in the block.",
 
-            // ---- Selector de bloques, Renumerar Array, DiagExpected
+            // ---- Selector de bloques, Renumerar Array
             ["{0} FB marcados"] = "{0} FBs checked",
             ["Se exportan {0} FB, se reescribe el comentario de cada segmento y se importan en TIA sobrescribiéndolos. Guarda antes el proyecto y cierra en TIA los FB que vayas a comentar. ¿Seguir?"] = "{0} FBs are exported, the comment of each network is rewritten and they are imported back into TIA, overwriting them. Save the project first and close in TIA the FBs you are going to comment. Continue?",
             ["{0} usos"] = "{0} uses",

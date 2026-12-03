@@ -14,7 +14,7 @@ Conjunto de herramientas para automatizar algunas tareas en los proyectos de lí
 2. Abre la aplicación: busca sola los proyectos abiertos (botón ↻ de la barra superior para volver a buscar). Elige uno y pulsa **Conectar**. La primera vez TIA pregunta si deja entrar a la aplicación: hay que aceptarlo. Si el proyecto tiene varios PLC o HMI, la aplicación pregunta de cuáles leer el árbol (en proyectos grandes lleva minutos) y recuerda la elección; los demás salen «sin leer».
 3. Elige la herramienta en el lateral. Todas trabajan sobre el proyecto conectado; sin conexión muestran un aviso y sus botones están desactivados (el Generador HMI sí edita y genera archivos sin conexión).
 
-**Árbol del proyecto, común a todas las herramientas.** El árbol que se lee al conectar (PLC › carpetas › bloques, y las HMI) es el mismo en todas: Importar / Exportar lo enseña entero y las herramientas que trabajan con bloques (Comentador, DiagExpected, Renumerar Array) enseñan solo los bloques que les valen, con un buscador por nombre. Un PLC «sin leer», o uno con cambios hechos en TIA, se lee con el botón **Leer** desde cualquiera de ellas, y lo leído se ve en todas.
+**Árbol del proyecto, común a todas las herramientas.** El árbol que se lee al conectar (PLC › carpetas › bloques, y las HMI) es el mismo en todas: Importar / Exportar lo enseña entero y las herramientas que trabajan con bloques (Comentador, Renumerar Array) enseñan solo los bloques que les valen, con un buscador por nombre. Un PLC «sin leer», o uno con cambios hechos en TIA, se lee con el botón **Leer** desde cualquiera de ellas, y lo leído se ve en todas.
 
 La aplicación nunca abre, guarda ni cierra proyectos en TIA: después de una herramienta que cambia bloques, guarda el proyecto en TIA. Si cierras el proyecto en TIA, vuelve a conectar; si TIA se cierra a mitad de un trabajo, la herramienta se para y dice cuántos elementos quedan sin hacer.
 
@@ -79,8 +79,24 @@ Sincro Checker detecta esa situación al programar. Lee el programa entero de un
 
 ### DiagExpected
 
-Dado un FB de secuencia, genera un Excel con el estado necesario en cada paso de actuadores y sensores. El FB se elige en el árbol, que solo enseña los FB de secuencia de las estaciones, plegables por OM. Al pulsar **Exportar y generar Excel**, el bloque se compila si hace falta y se exporta a una carpeta temporal que se borra al terminar, y el Excel se guarda donde se elija en el diálogo de guardar, que propone `<bloque>_DIAG.xlsx` en la última carpeta usada (la primera vez, la del proyecto, junto al `.ap19`).
-Es necesario revisar el contenido generado, ya que no funciona de manera perfecta: sirve para sacar una primera plantilla sobre la que trabajar.
+Rellena los DB de estado esperado del layout de útiles (`DiagExpectedStateSeqNNN_DB`, manual SICAR C18) a partir de las
+secuencias. Las llamadas a FB421 / FB422 de los FB de `07_Diagnosis/10_Layout_Fixture` dicen qué componente (válvula
+o detector de pieza) va con qué miembro de qué DB; el estado esperado de cada uno en cada paso automático sale de
+`ilockAuto` y `transAuto`, siguiendo las marcas sumario hasta los FB Summary.
+
+- **Escanear el PLC desde TIA** exporta el programa entero a una carpeta temporal que se borra al leerla; **Abrir una
+  carpeta exportada…** lee una exportación ya hecha, sin conexión.
+- Por secuencia, una tabla componentes × pasos con el carácter que irá al DB (`h w H W` en válvulas, `1 0 + -` en
+  detectores, espacio = sin vigilar), el valor que tiene hoy y en color lo que cambia, lo que sale de una rama, lo que
+  depende del modo y lo que no está claro. Se edita con un desplegable que explica cada valor o escribiendo la letra.
+- Avisa de llamadas de layout duplicadas y de los sensores que vigila la secuencia sin objeto de layout (se pueden
+  añadir al DB).
+- Las casillas que dependen del modo (degradados, tipos de pieza) van vacías en el DB y la app propone un AWL para
+  escribirlas en el PLC, que se pega encima de la llamada del componente.
+- **Generar XML** deja los DB marcados en una carpeta; **Importar en TIA** los sobrescribe en el proyecto conectado.
+  Al cargar en el PLC hay que reinicializar esos DB.
+
+Reglas completas en [docs/diagexpected.md](docs/diagexpected.md).
 
 ### Numerador
 
@@ -115,9 +131,9 @@ Con TIA se habla a través de [TIA-Connector](https://github.com/nsuarez75/TIA-C
 
 El código de la app está en `src/HerramientasSICAR/` y los tests en `tests/HerramientasSICAR.Tests/`. El código (clases, métodos y variables) está en inglés; los comentarios y los textos de la interfaz, en castellano. Los tests se llaman `Método_Escenario_Resultado`. Dentro de `src/HerramientasSICAR/`:
 
-- **Todo lo que habla con TIA pasa por TIA-Connector** (`TiaClient` y sus modelos: `BlockRef`, `PlcTree`, `HmiBranch`, `BatchResult`…); ninguna herramienta llama a Openness. `ViewModels/ToolContext.cs` arranca el cliente (`TiaAsync`), conecta y guarda el proyecto conectado y el árbol leído, y avisa a todas las herramientas cuando cambia. `Helpers/TiaTexts.cs` compone en el idioma de la app el progreso, los fallos y los errores que TIA-Connector devuelve como códigos. En las herramientas, `Tool` tiene lo común (elegir PLC, progreso en la barra de estado) y `BlockSelector` es el árbol de bloques filtrado que usan Comentador, DiagExpected y Renumerar Array. Lo que necesita una carpeta temporal (Comentador, DiagExpected, Sincro Checker, Generador HMI) usa `TempFolder` de TIA-Connector.
-- `Helpers/`: la lógica de cada herramienta (Excel de DiagExpected, traductor en línea…) y `TiaTexts.cs`. `Logic/`: qué XML se importan y en qué orden (bloques y HMI; las reglas de nombres, rutas y ramas de HMI son las de TIA-Connector: `FileRules` y `HmiRules`), `sincro.json` de Sincro Checker, comentarios de los FB de secuencia del Comentador (`SequenceComments.cs`), arrays con índice fijo de Renumerar Array (`BlockArrays.cs`), comprobación de versión y, en `Logic/Menus/`, el catálogo de menús, el proyecto `.hmimenus` y la generación del FC y las listas del Generador HMI.
-- `Core/`: lectura del programa exportado y comprobación de la doble sincronización (Lad, Logic, SimaticMl, Sicar, Symbols, Programs y `Diagnostics/ValueSource.cs`), en el espacio de nombres `HerramientasSICAR.Core`. Usa `Regex` normal en lugar de `GeneratedRegex`. Sus tests están en `tests/HerramientasSICAR.Tests/Core/`.
+- **Todo lo que habla con TIA pasa por TIA-Connector** (`TiaClient` y sus modelos: `BlockRef`, `PlcTree`, `HmiBranch`, `BatchResult`…); ninguna herramienta llama a Openness. `ViewModels/ToolContext.cs` arranca el cliente (`TiaAsync`), conecta y guarda el proyecto conectado y el árbol leído, y avisa a todas las herramientas cuando cambia. `Helpers/TiaTexts.cs` compone en el idioma de la app el progreso, los fallos y los errores que TIA-Connector devuelve como códigos. En las herramientas, `Tool` tiene lo común (elegir PLC, progreso en la barra de estado) y `BlockSelector` es el árbol de bloques filtrado que usan Comentador y Renumerar Array. Lo que necesita una carpeta temporal (Comentador, DiagExpected, Sincro Checker, Generador HMI) usa `TempFolder` de TIA-Connector.
+- `Helpers/`: la lógica de cada herramienta (traductor en línea…) y `TiaTexts.cs`. `Logic/`: qué XML se importan y en qué orden (bloques y HMI; las reglas de nombres, rutas y ramas de HMI son las de TIA-Connector: `FileRules` y `HmiRules`), `sincro.json` de Sincro Checker, comentarios de los FB de secuencia del Comentador (`SequenceComments.cs`), arrays con índice fijo de Renumerar Array (`BlockArrays.cs`), comprobación de versión y, en `Logic/Menus/`, el catálogo de menús, el proyecto `.hmimenus` y la generación del FC y las listas del Generador HMI.
+- `Core/`: lectura del programa exportado y comprobación de la doble sincronización (Lad, Logic, SimaticMl, Sicar, Symbols, Programs y `Diagnostics/ValueSource.cs`) y, en `Core/Expected/`, el cálculo del estado esperado de DiagExpected (llamadas de layout, caminos de las condiciones, DB y AWL), en el espacio de nombres `HerramientasSICAR.Core`. Usa `Regex` normal en lugar de `GeneratedRegex`. Sus tests están en `tests/HerramientasSICAR.Tests/Core/`.
 - `ViewModels/`, `Views/`: la ventana, con Avalonia 12 y CommunityToolkit.Mvvm. Cada herramienta es un `Tool` con su vista; `ToolContext` es lo que comparten (conexión, árbol del proyecto, diálogos y barra de estado). `Views/Theme.axaml` tiene los colores y estilos de la app; `Controls/Icon.cs`, los iconos (Lucide).
 - `L.cs` y `Texts.en.cs`: los textos se escriben en castellano y se traducen al inglés con `L.T`. Al añadir un texto, añadir su traducción (el test lo comprueba).
 
