@@ -10,7 +10,7 @@ Acordada con el usuario el 27/10/2026 (issue #6): renovar la interfaz e incorpor
 - **Lateral en dos grupos**: «Con TIA» (Importar / Exportar, DiagExpected, Numerador, Renumerar Array, Sincro Checker) y «Con archivos» (Comentador, Generador HMI).
 - **Importar / Exportar**: el árbol de bloques va dentro de su pantalla, no en el lateral.
 - **Barra superior**: «Herramientas SICAR» con el subtítulo «Utilidades para proyectos SICAR@GST en TIA Portal»; idioma, tema y Acerca de a la derecha.
-- **Inglés**: toda la interfaz traducida; en inglés la app se llama «SicarTools». Lo que generan las herramientas (Excel de DiagExpected, comentarios ES/EN/DE, textos del HMI) no depende del idioma de la ventana.
+- **Inglés**: toda la interfaz traducida; en inglés la app se llama «SicarTools». Lo que generan las herramientas (DB de DiagExpected, comentarios ES/EN/DE, textos del HMI) no depende del idioma de la ventana.
 - **Sin pie de ventana**: versión y autor solo en Acerca de. El enlace de Buy Me a Coffee sale de la app.
 
 ## Cómo se hace

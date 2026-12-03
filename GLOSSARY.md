@@ -101,6 +101,34 @@ va a la suya.
 En Importar / Exportar, un panel o estación PC con WinCC clásico (Basic, Comfort o Advanced). Las HMI Unified no se
 muestran.
 
+## DiagExpected
+
+**Componente (de layout)**:
+Válvula (FB422) o detector de pieza (FB421) que se llama desde un FB de layout de útiles (`CallLayoutFixtureNN_FB`)
+y tiene su miembro en un **DB de estado esperado**. Una válvula es un componente aunque tenga varios cilindros.
+_Evitar_: elemento (es lo que se marca en Importar / Exportar), actuador (para la válvula del layout)
+
+**Estado esperado**:
+Lo que el **paso** espera de un **componente**: un carácter por paso (`h w H W` en válvulas, `1 0 + -` en detectores,
+espacio = sin vigilar). Sale de `ilockAuto` (estado) y de **transAuto** (tránsito); si están los dos, manda transAuto.
+_Evitar_: máscara, expected
+
+**DB de estado esperado**:
+`DiagExpectedStateSeqNNN_DB`, uno por secuencia del estándar, con un miembro `typeDiagExpectedState` por
+**componente**. DiagExpected solo cambia su contenido; nunca crea ni borra estos DB.
+
+**Marca sumario**:
+Señal que calcula un FB Summary con una sola bobina a partir de sensores (`PresenciaOK`, `YA-H`). Para el **estado
+esperado** se sustituye por sus **condiciones de activación**; negada no, porque no dice qué sensor falta.
+
+**Condición de modo**:
+Señal de la que depende el **estado esperado** y que no es un sensor ni lleva a ellos (`DegradadosActivos`, `TC-…-FP`).
+Si el valor de una casilla cambia según ellas, la casilla es **variante**.
+
+**Casilla variante**:
+Paso de un **componente** cuyo **estado esperado** depende de **condiciones de modo**. En el DB va sin vigilar y lo
+escribe en el PLC un AWL que propone DiagExpected, pegado encima de la llamada del componente.
+
 ## Generador HMI
 
 **Menú (de HMI)**:

@@ -35,7 +35,7 @@ namespace HerramientasSICAR
         [JsonPropertyName("UltimaCarpetaHmiGenerada")]
         public string LastHmiOutputFolder { get; set; }
 
-        /// <summary>Carpeta donde se guardó por última vez un Excel de DiagExpected.</summary>
+        /// <summary>Carpeta donde se dejaron por última vez los XML de los DB de DiagExpected.</summary>
         [JsonPropertyName("UltimaCarpetaDiagExpected")]
         public string LastDiagExpectedFolder { get; set; }
 

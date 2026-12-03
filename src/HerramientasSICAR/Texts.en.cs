@@ -68,7 +68,6 @@ namespace HerramientasSICAR
             ["Aceptar"] = "OK",
             ["Cancelar"] = "Cancel",
             ["Abrir"] = "Open",
-            ["Libro de Excel (*.xlsx)"] = "Excel workbook (*.xlsx)",
             ["Bloques exportados (*.xml)"] = "Exported blocks (*.xml)",
             ["Elegir…"] = "Choose…",
             ["Guardar como…"] = "Save as…",
@@ -157,19 +156,91 @@ namespace HerramientasSICAR
             ["Scripts VB"] = "VB scripts",
 
             // ---- DiagExpected
-            ["Dado un FB de secuencia, genera un Excel con el estado que deben tener actuadores y sensores en cada paso. Es una primera plantilla: revísala antes de usarla."] =
-                "From a sequence FB, generates an Excel file with the state actuators and sensors must have in each step. It is a first template: review it before using it.",
             ["FB de secuencia"] = "Sequence FB",
-            ["Nombre del bloque en el proyecto conectado."] = "Name of the block in the connected project.",
-            ["Ej.: FB1040_ST10_FB"] = "E.g. FB1040_ST10_FB",
-            ["Exportar y generar Excel"] = "Export and generate Excel",
-            ["El bloque se compila si hace falta y se exporta a una carpeta temporal que se borra al terminar. El Excel se guarda donde elijas; se propone «bloque»_DIAG.xlsx en la última carpeta usada."] =
-                "The block is compiled if needed and exported to a temporary folder that is deleted afterwards. The Excel file is saved wherever you choose; «block»_DIAG.xlsx in the last folder used is suggested.",
             ["Exportando {0}…"] = "Exporting {0}…",
-            ["Guardar el Excel de DiagExpected"] = "Save the DiagExpected Excel",
-            ["Excel generado: {0}"] = "Excel file generated: {0}",
-            ["El archivo XML exportado no existe."] = "The exported XML file does not exist.",
-            ["No se pudo crear el archivo Excel."] = "Could not create the Excel file.",
+            ["Calcula el estado esperado de válvulas y detectores de pieza en cada paso de las secuencias y rellena con él los DB DiagExpectedStateSeq del layout de útiles."] =
+                "Calculates the expected state of valves and part detectors in each step of the sequences and fills the fixture layout DiagExpectedStateSeq DBs with it.",
+            ["Leyendo"] = "Reading",
+            ["Sin leer"] = "Not reading",
+            ["Pasa a leer"] = "Starts reading",
+            ["Deja de leer"] = "Stops reading",
+            ["En reposo"] = "At home",
+            ["En trabajo"] = "At work",
+            ["Va a reposo"] = "Going home",
+            ["Va a trabajo"] = "Going to work",
+            ["Sin vigilar"] = "Not monitored",
+            ["En el DB ahora: {0} ({1})"] = "In the DB now: {0} ({1})",
+            ["Cambiado a mano; calculado: {0} ({1})"] = "Changed by hand; calculated: {0} ({1})",
+            ["Solo lo exigen algunas ramas en paralelo: revísalo."] = "Only some parallel branches require it: review it.",
+            ["Depende del modo (degradados, tipos de pieza…): en el DB va vacío y lo escribe el AWL del componente."] =
+                "Depends on the mode (degraded modes, part types…): it is left empty in the DB and the component's STL writes it.",
+            ["si"] = "if",
+            ["Las ramas piden valores distintos según otras señales: decide tú."] = "The branches ask for different values depending on other signals: you decide.",
+            ["El paso exige solo algunos cilindros de la válvula: decide tú."] = "The step requires only some of the valve's cylinders: you decide.",
+            ["Sin llamada de layout: se conserva el valor del DB."] = "No layout call: the DB value is kept.",
+            ["Válvula"] = "Valve",
+            ["Detector de pieza"] = "Part detector",
+            ["{0} se borran"] = "{0} removed",
+            ["Valores en pasos que no existen o son manuales:"] = "Values in steps that do not exist or are manual:",
+            ["Varias llamadas de layout configuran este miembro:"] = "Several layout calls configure this member:",
+            ["segmento {0}"] = "network {0}",
+            ["{0} componente(s) tienen casillas que dependen del modo. Copia su AWL (botón AWL de su fila) en un segmento encima de su llamada en el FB de layout: sin él, esos pasos no se vigilan."] =
+                "{0} component(s) have cells that depend on the mode. Copy their STL (STL button on their row) into a network above their call in the layout FB: without it, those steps are not monitored.",
+            ["El proyecto no tiene el DB {0}: las llamadas de layout apuntan a él pero no se puede generar."] =
+                "The project does not have DB {0}: the layout calls point to it but it cannot be generated.",
+            ["El PLC no tiene el FB de secuencia {0}: los miembros del DB no tienen pasos con los que calcularse y no se puede generar."] =
+                "The PLC does not have sequence FB {0}: the DB members have no steps to be calculated from and it cannot be generated.",
+            ["{0}: lo configuran {1} llamadas de layout. Cada componente necesita su propio miembro."] =
+                "{0}: configured by {1} layout calls. Each component needs its own member.",
+            ["Generar XML ({0})…"] = "Generate XML ({0})…",
+            ["Importar en TIA ({0})"] = "Import into TIA ({0})",
+            ["Escanear desde TIA"] = "Scan from TIA",
+            ["Escanear"] = "Scan",
+            ["{0}. {1} objeto(s) no se han exportado (ver abajo)."] = "{0}. {1} object(s) were not exported (see below).",
+            ["{0} secuencias con {1} componentes: {2} con cambios, {3} con errores"] = "{0} sequences with {1} components: {2} with changes, {3} with errors",
+            ["Cambios sin generar"] = "Changes not generated",
+            ["Has cambiado a mano valores o componentes que aún no se han generado ni importado. Si vuelves a escanear, se pierden."] =
+                "You have changed values or components by hand that have not been generated or imported yet. If you scan again, they are lost.",
+            ["Escanear igualmente"] = "Scan anyway",
+            ["AWL de {0}"] = "STL of {0}",
+            ["Pégalo en un segmento AWL nuevo encima de la llamada del componente en {0}. Escribe en el DB el estado esperado de los pasos que dependen del modo."] =
+                "Paste it into a new STL network above the component's call in {0}. It writes into the DB the expected state of the steps that depend on the mode.",
+            ["Carpeta donde dejar los XML de los DB"] = "Folder for the DB XML files",
+            ["{0} DB generados en {1}."] = "{0} DBs generated in {1}.",
+            ["Se van a sobrescribir {0} DB de estado esperado en {1}:\n\n{2}\n\nCambian los valores de arranque: al cargar en el PLC, reinicializa esos DB para que tomen los nuevos."] =
+                "{0} expected state DBs will be overwritten in {1}:\n\n{2}\n\nTheir start values change: when downloading to the PLC, reinitialize those DBs so they take the new ones.",
+            ["{0} DB importados en {1}. Guarda el proyecto en TIA y reinicializa esos DB al cargar."] =
+                "{0} DBs imported into {1}. Save the project in TIA and reinitialize those DBs when downloading.",
+            ["Volver al calculado"] = "Back to calculated",
+            ["Copiar"] = "Copy",
+            ["Se lee el programa entero del PLC: secuencias, FB de layout, marcas sumario y DB de estado esperado."] =
+                "The whole PLC program is read: sequences, layout FBs, summary markers and expected state DBs.",
+            ["Escanear el PLC desde TIA"] = "Scan the PLC from TIA",
+            ["Deja un XML por cada DB marcado en el árbol, listo para importar en TIA."] = "Writes an XML for each DB checked in the tree, ready to import into TIA.",
+            ["Sobrescribe en el proyecto conectado los DB marcados en el árbol."] = "Overwrites the DBs checked in the tree in the connected project.",
+            ["Generar o importar este DB"] = "Generate or import this DB",
+            ["Tiene errores de configuración"] = "Has configuration errors",
+            ["Componentes que cambian en el DB"] = "Components that change in the DB",
+            ["Cambia en el DB"] = "Changes in the DB",
+            ["Sale de una rama: revísalo"] = "Comes from a branch: review it",
+            ["Depende del modo: va por AWL"] = "Depends on the mode: goes by STL",
+            ["No está claro: decide tú"] = "Not clear: you decide",
+            ["Clic: elegir el valor · Tecla: escribir la letra · Supr: sin vigilar · Subrayado: cambiado a mano"] =
+                "Click: choose the value · Key: type the letter · Del: not monitored · Underlined: changed by hand",
+            ["Sensores y válvulas de la secuencia sin objeto de layout"] = "Sensors and valves of the sequence without a layout object",
+            ["Los vigila algún paso pero ninguna llamada de layout los usa. Añadirlos al DB solo sirve si después los llamas desde el FB de layout."] =
+                "Some step monitors them but no layout call uses them. Adding them to the DB is only useful if you then call them from the layout FB.",
+            ["Añadir al DB"] = "Add to the DB",
+            ["Componente"] = "Component",
+            ["duplicado"] = "duplicated",
+            ["Está en el DB pero ninguna llamada de layout lo usa: se conserva su valor."] = "It is in the DB but no layout call uses it: its value is kept.",
+            ["sin llamada"] = "no call",
+            ["nuevo"] = "new",
+            ["se quita del DB"] = "removed from the DB",
+            ["AWL para escribir los pasos que dependen del modo"] = "STL to write the steps that depend on the mode",
+            ["AWL"] = "STL",
+            ["Volver al calculado en toda la fila"] = "Back to calculated in the whole row",
+            ["Quitar del DB (cambia su estructura)"] = "Remove from the DB (changes its structure)",
 
             // ---- Numerador
             ["Numerador"] = "Message numbering",
@@ -199,10 +270,9 @@ namespace HerramientasSICAR
             ["{0}: {1} uso(s) de {2} renumerados. Guarda el proyecto en TIA para conservarlos."] = "{0}: {1} use(s) of {2} renumbered. Save the project in TIA to keep them.",
             ["No se encontró el array '{0}' en el bloque."] = "Array '{0}' was not found in the block.",
 
-            // ---- Selector de bloques, Renumerar Array, DiagExpected
+            // ---- Selector de bloques, Renumerar Array
             ["{0} FB marcados"] = "{0} FBs checked",
             ["Se exportan {0} FB, se reescribe el comentario de cada segmento y se importan en TIA sobrescribiéndolos. Guarda antes el proyecto y cierra en TIA los FB que vayas a comentar. ¿Seguir?"] = "{0} FBs are exported, the comment of each network is rewritten and they are imported back into TIA, overwriting them. Save the project first and close in TIA the FBs you are going to comment. Continue?",
-            ["Elige en el árbol el FB de secuencia."] = "Choose the sequence FB in the tree.",
             ["{0} usos"] = "{0} uses",
             ["Elige en el árbol el FB o FC."] = "Choose the FB or FC in the tree.",
             ["Leyendo {0}…"] = "Reading {0}…",

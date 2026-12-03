@@ -44,6 +44,8 @@ namespace HerramientasSICAR.Views
 
         public Task<bool> Confirm(string title, string text, string accept) => DialogWindow.Confirm(this, title, text, accept);
 
+        public Task ShowCode(string title, string text, string code) => DialogWindow.ShowCode(this, title, text, code);
+
         public Task<IReadOnlyList<int>> ChooseMany(string title, string text, IReadOnlyList<string> options, IReadOnlyList<bool> checkedIndexes,
             string accept, string cancel) => DialogWindow.ChooseMany(this, title, text, options, checkedIndexes, accept, cancel);
 

@@ -257,7 +257,7 @@ public sealed partial class SyncChecker
         var variables = BoolFormula.And([formula, .. constraints]).Variables();
         if (ExcludeHomeWork)
         {
-            constraints.AddRange(SamePrefixPairs(variables, HomeWork(), "H", "W"));
+            constraints.AddRange(SamePrefixPairs(variables, ActuatorSignals.HomeWork(), "H", "W"));
         }
         if (ExcludeReleasePickDrop)
         {
@@ -316,11 +316,6 @@ public sealed partial class SyncChecker
 
     private static Regex? _ReleasePickDrop;
 
-    // «…-YA-H» / «…-YA-W»: sensores de home y work de un mismo actuador.
-    // .NET Framework no tiene GeneratedRegex: se crea la primera vez que se usa.
-    private static Regex HomeWork() => _HomeWork ??= new Regex(@"^(.*-Y[A-Z0-9]+)-([HW])$", RegexOptions.IgnoreCase);
-
-    private static Regex? _HomeWork;
 
     // «…-ProcessCode=651» (bits decodificados de un valor) o «x == 5» (comparadores).
     // .NET Framework no tiene GeneratedRegex: se crea la primera vez que se usa.

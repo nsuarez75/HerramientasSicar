@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input.Platform;
 using Avalonia.Layout;
 using Avalonia.Media;
 using System;
@@ -76,6 +77,27 @@ namespace HerramientasSICAR.Views
             dialog.AddButton(L.T("Cancelar"), dialog.Close, cancel: true);
             await dialog.ShowDialog(owner);
             return result;
+        }
+
+        // El código en un cuadro de solo lectura (se puede seleccionar a mano) y un botón que lo copia entero.
+        public static async Task ShowCode(Window owner, string title, string text, string code)
+        {
+            var panel = new StackPanel { Spacing = 12 };
+            panel.Children.Add(Text(text));
+            panel.Children.Add(new TextBox
+            {
+                Text = code, IsReadOnly = true, AcceptsReturn = true, TextWrapping = TextWrapping.NoWrap,
+                FontFamily = new FontFamily("Cascadia Mono,Consolas,monospace"), Height = 420,
+            });
+            var dialog = new DialogWindow(owner, title, panel, 760);
+            dialog.AddButton(L.T("Copiar"), async () =>
+            {
+                if (dialog.Clipboard != null)
+                    await dialog.Clipboard.SetTextAsync(code);
+                dialog.Close();
+            }, main: true);
+            dialog.AddButton(L.T("Cerrar"), dialog.Close, cancel: true);
+            await dialog.ShowDialog(owner);
         }
 
         public static async Task<IReadOnlyList<int>> ChooseMany(Window owner, string title, string text, IReadOnlyList<string> options,

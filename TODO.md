@@ -19,3 +19,10 @@ Los errores y peticiones nuevas van como issues de GitHub. Aquí, lo que queda a
 
 - Comprobación en `Core/`. Probado con un programa real y desde la app con TIA.
 - Límites: las señales de fuera del PLC son libres y las redes en STL y SCL no se leen.
+
+## DiagExpected (issue #77)
+
+- Probar con TIA: escanear un PLC, importar los DB y comprobar el diagnóstico en el PLC tras reinicializarlos.
+- Probar en TIA el AWL de las casillas variantes (sintaxis y que el FB421/FB422 lea el valor escrito).
+- DB con miembros de estaciones que no tiene el PLC (sin FB de secuencia ni llamadas): se avisan y no se generan; falta
+  decidir si se ofrece vaciarlos.
