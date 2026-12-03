@@ -15,7 +15,6 @@ namespace HerramientasSICAR.ViewModels
         public string Name { get; }
         public IReadOnlyList<string> Patterns { get; }
 
-        public static FileKind Excel => new FileKind(L.T("Libro de Excel (*.xlsx)"), "*.xlsx");
         public static FileKind Xml => new FileKind(L.T("Bloques exportados (*.xml)"), "*.xml");
     }
 
@@ -25,6 +24,9 @@ namespace HerramientasSICAR.ViewModels
         Task MessageNetwork(string title, string text);
         Task About(string title, string text, string link);
         Task<bool> Confirm(string title, string text, string accept);
+
+        /// <summary>Código para copiar (AWL…), con una explicación encima y el botón Copiar.</summary>
+        Task ShowCode(string title, string text, string code);
         Task<string> ChooseFolder(string title, string initial);
 
         /// <summary>Casillas para elegir varias opciones: las posiciones marcadas, o null si se cancela.</summary>

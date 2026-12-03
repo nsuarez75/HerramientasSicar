@@ -34,12 +34,6 @@
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.4" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.4" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageReference Include="ClosedXML" Version="0.102.2" />
-    <PackageReference Include="DocumentFormat.OpenXml" Version="2.16.0" />
-    <!-- DocumentFormat.OpenXml 2.16 trae System.IO.Packaging 6.0.0, con un fallo de seguridad conocido -->
-    <PackageReference Include="System.IO.Packaging" Version="10.0.0" />
-    <PackageReference Include="ExcelNumberFormat" Version="1.1.0" />
-    <PackageReference Include="Microsoft.IO.RecyclableMemoryStream" Version="3.0.1" />
     <PackageReference Include="GTranslate" Version="2.3.1" />
   </ItemGroup>
 

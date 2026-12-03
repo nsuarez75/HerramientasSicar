@@ -59,13 +59,22 @@ public static class ExpectedScan
     {
         var components = LayoutReader.Read(program.Blocks);
         var model = new SignalModel(program.Definitions, components);
+        return Run(program, dbs, components, model);
+    }
+
+    // Modelo de señales del programa: qué marcas se sustituyen y qué sensores son de componentes del layout.
+    public static SignalModel ModelOf(PlcProgram program) => new(program.Definitions, LayoutReader.Read(program.Blocks));
+
+    private static IReadOnlyList<ExpectedSequence> Run(PlcProgram program, IEnumerable<ExpectedStateDb> dbs,
+        IReadOnlyList<LayoutComponent> components, SignalModel model)
+    {
         var byDb = dbs.Where(d => d.Sequence != null)
             .GroupBy(d => d.Name, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
         var sequences = program.Sequences.ToDictionary(s => s.Sequence);
 
         var numbers = components.Select(c => c.Sequence).OfType<int>()
-            .Concat(byDb.Values.Where(d => d.Members.Count > 0).Select(d => d.Sequence!.Value))
+            .Concat(byDb.Values.Where(d => d.Members.Any(m => !IsPlaceholder(m))).Select(d => d.Sequence!.Value))
             .Distinct()
             .Order();
 
@@ -79,7 +88,7 @@ public static class ExpectedScan
             var steps = block != null ? ExpectedStateCalculator.AutomaticSteps(block) : [];
 
             var rows = new List<ExpectedRow>();
-            foreach (var member in own.Select(c => c.Target.Member).Concat(db?.Members ?? []).Distinct(StringComparer.Ordinal))
+            foreach (var member in own.Select(c => c.Target.Member).Concat(db?.Members.Where(m => !IsPlaceholder(m)) ?? []).Distinct(StringComparer.Ordinal))
             {
                 var calls = own.Where(c => c.Target.Member == member).ToList();
                 rows.Add(Row(member, calls, db, steps, model));
@@ -106,6 +115,9 @@ public static class ExpectedScan
         };
 
     public static string DbName(int sequence) => $"DiagExpectedStateSeq{sequence:000}_DB";
+
+    // Miembros de plantilla del DB estándar sin usar («Valve#», «PartPresent#»): no son componentes y no se tocan.
+    public static bool IsPlaceholder(string member) => member.EndsWith("#", StringComparison.Ordinal);
 
     private static ExpectedRow Row(string member, IReadOnlyList<LayoutComponent> calls, ExpectedStateDb? db, IReadOnlyList<SequenceStep> steps,
         SignalModel model)

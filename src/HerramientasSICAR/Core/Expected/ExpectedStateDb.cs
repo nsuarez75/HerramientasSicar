@@ -118,6 +118,9 @@ public sealed class ExpectedStateDb
 
     public void RemoveMember(string member) => FindMember(member)?.Remove();
 
+    // Otro DB igual sobre el que hacer cambios sin tocar este (el leído del proyecto).
+    public ExpectedStateDb Copy() => Load(_document);
+
     public string ToXml() => _document.Declaration + Environment.NewLine + _document.ToString();
 
     public void Save(string path) => File.WriteAllText(path, ToXml(), new System.Text.UTF8Encoding(true));
