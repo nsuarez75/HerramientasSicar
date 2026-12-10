@@ -14,23 +14,14 @@ de terceros de esta lista, cada uno con su licencia. Las herramientas que solo s
 | MicroCom.Runtime | MIT | Nikita Tsukanov | https://github.com/kekekeks/MicroCom |
 | Tmds.DBus.Protocol | MIT | Tom Deseyn | https://github.com/tmds/Tmds.DBus |
 | Lucide (trazos de los iconos, copiados en `src/HerramientasSICAR/Controls/Icon.cs`) | ISC | Lucide Contributors; partes de Feather, Cole Bemis | https://lucide.dev |
-| ClosedXML | MIT | ClosedXML contributors | https://github.com/ClosedXML/ClosedXML |
-| DocumentFormat.OpenXml (Open XML SDK) | MIT | Microsoft Corporation | https://github.com/dotnet/Open-XML-SDK |
-| ExcelNumberFormat | MIT | andersnm | https://github.com/andersnm/ExcelNumberFormat |
-| XLParser (dependencia de ClosedXML) | MPL-2.0 | Spreadsheet Lab (TU Delft) y colaboradores | https://github.com/spreadsheetlab/XLParser |
-| Irony (Irony.NetCore, dependencia de XLParser) | MIT | Roman Ivantsov y colaboradores | https://github.com/daxnet/irony |
-| SixLabors.Fonts | Apache-2.0 | Six Labors | https://github.com/SixLabors/Fonts |
 | GTranslate | MIT | d4n3436 | https://github.com/d4n3436/GTranslate |
 | CommunityToolkit.Mvvm | MIT | .NET Foundation and Contributors | https://github.com/CommunityToolkit/dotnet |
-| Microsoft.IO.RecyclableMemoryStream | MIT | Microsoft Corporation | https://github.com/microsoft/Microsoft.IO.RecyclableMemoryStream |
-| Runtime de .NET y System.IO.Packaging (van dentro del ejecutable) | MIT | .NET Foundation and Contributors | https://github.com/dotnet/runtime |
+| Runtime de .NET (va dentro del ejecutable) | MIT | .NET Foundation and Contributors | https://github.com/dotnet/runtime |
 | TIA-Connector (cliente y puente con TIA Portal, dentro del ejecutable) | MIT | Ignacio Suarez | https://github.com/nsuarez75/TIA-Connector |
 
 ## Textos de las licencias
 
 - **MIT**: el texto es el de abajo, con el titular de cada componente en la línea de copyright.
-- **Apache-2.0**: [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt).
-- **MPL-2.0**: [`licenses/MPL-2.0.txt`](licenses/MPL-2.0.txt).
 - **ISC (Lucide)**: el texto completo va abajo.
 - **BSD-3-Clause (ANGLE)**: [`licenses/ANGLE-BSD-3-Clause.txt`](licenses/ANGLE-BSD-3-Clause.txt).
 - **Skia, HarfBuzz y sus dependencias nativas**: [`licenses/SkiaSharp-THIRD-PARTY-NOTICES.txt`](licenses/SkiaSharp-THIRD-PARTY-NOTICES.txt) y [`licenses/HarfBuzzSharp-THIRD-PARTY-NOTICES.txt`](licenses/HarfBuzzSharp-THIRD-PARTY-NOTICES.txt).

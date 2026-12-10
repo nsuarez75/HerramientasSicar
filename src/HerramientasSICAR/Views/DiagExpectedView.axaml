@@ -1,38 +1,313 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HerramientasSICAR.ViewModels"
-             xmlns:v="using:HerramientasSICAR.Views"
+             xmlns:core="using:HerramientasSICAR.Core.Expected"
              xmlns:c="using:HerramientasSICAR.Controls"
              xmlns:l="using:HerramientasSICAR"
              x:Class="HerramientasSICAR.Views.DiagExpectedView"
              x:DataType="vm:DiagExpectedViewModel">
-    <Grid ColumnDefinitions="360,Auto,*" Margin="24,0,24,16">
-        <!-- ░░ FB de secuencia, por OM ░░ -->
-        <v:BlockSelectorView DataContext="{Binding Selector}" />
-        <GridSplitter Grid.Column="1" Width="12" ResizeDirection="Columns" Background="Transparent" />
+    <UserControl.Styles>
+        <!-- Casillas de la tabla: el carácter del DB; el color dice si cambia o si hay que revisarlo -->
+        <Style Selector="Border.cell">
+            <Setter Property="Width" Value="36" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="BorderBrush" Value="{DynamicResource App.Border}" />
+            <Setter Property="BorderThickness" Value="0,0,1,1" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Focusable" Value="True" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Border.cell.diff">
+            <Setter Property="Background" Value="{DynamicResource App.WarnSoft}" />
+        </Style>
+        <Style Selector="Border.cell.branch">
+            <Setter Property="Background" Value="{DynamicResource App.AccentSoft}" />
+        </Style>
+        <Style Selector="Border.cell.variant">
+            <Setter Property="Background" Value="{DynamicResource App.VariantSoft}" />
+        </Style>
+        <Style Selector="Border.cell.unclear">
+            <Setter Property="BorderBrush" Value="{DynamicResource App.Bad}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="Border.cell:focus">
+            <Setter Property="BorderBrush" Value="{DynamicResource App.Accent}" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+        <Style Selector="Border.cell TextBlock">
+            <Setter Property="FontFamily" Value="Cascadia Mono,Consolas,monospace" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.cell TextBlock.edited">
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="TextDecorations" Value="Underline" />
+        </Style>
+        <Style Selector="Border.rowname">
+            <Setter Property="Height" Value="30" />
+            <Setter Property="BorderBrush" Value="{DynamicResource App.Border}" />
+            <Setter Property="BorderThickness" Value="0,0,1,1" />
+            <Setter Property="Padding" Value="6,0" />
+        </Style>
+        <Style Selector="Border.swatch">
+            <Setter Property="Width" Value="14" />
+            <Setter Property="Height" Value="14" />
+            <Setter Property="CornerRadius" Value="3" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Styles>
 
-        <StackPanel Grid.Column="2" Spacing="16" MaxWidth="660" HorizontalAlignment="Left">
-            <Border Classes="card">
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                    <StackPanel Spacing="4">
-                        <TextBlock Text="{l:T 'FB de secuencia'}" Classes="label" />
-                        <TextBlock Text="{Binding BlockName}" Classes="h2" TextWrapping="Wrap" />
-                    </StackPanel>
-                    <Button Grid.Column="1" Classes="accent" Command="{Binding GenerateCommand}" VerticalAlignment="Center">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <c:Icon Kind="file-sheet" />
-                            <TextBlock Text="{l:T 'Exportar y generar Excel'}" />
-                        </StackPanel>
-                    </Button>
-                </Grid>
-            </Border>
-            <Border Classes="tip">
-                <StackPanel Orientation="Horizontal" Spacing="10">
-                    <c:Icon Kind="info" Width="15" Height="15" Foreground="{DynamicResource App.AccentText}" VerticalAlignment="Top" Margin="0,1,0,0" />
-                    <TextBlock Classes="muted" Foreground="{DynamicResource App.AccentText}" MaxWidth="600" TextWrapping="Wrap"
-                               Text="{l:T 'El bloque se compila si hace falta y se exporta a una carpeta temporal que se borra al terminar. El Excel se guarda donde elijas; se propone «bloque»_DIAG.xlsx en la última carpeta usada.'}" />
+    <DockPanel Margin="24,0,24,16">
+        <!-- ░░ Programa escaneado y resultado, en una fila ░░ -->
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="10" Margin="0,0,0,12">
+            <Button Classes="accent" Command="{Binding ExportFromTiaCommand}"
+                    ToolTip.Tip="{l:T 'Se lee el programa entero del PLC: secuencias, FB de layout, marcas sumario y DB de estado esperado.'}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:Icon Kind="download" />
+                    <TextBlock Text="{l:T 'Escanear el PLC desde TIA'}" />
                 </StackPanel>
-            </Border>
+            </Button>
+            <Button Grid.Column="1" Command="{Binding OpenFolderCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:Icon Kind="folder" />
+                    <TextBlock Text="{l:T 'Abrir una carpeta exportada…'}" />
+                </StackPanel>
+            </Button>
+            <TextBlock Grid.Column="2" Text="{Binding Source}" Classes="label" VerticalAlignment="Center"
+                       TextTrimming="LeadingCharacterEllipsis" ToolTip.Tip="{Binding Source}" />
+            <TextBlock Grid.Column="3" Text="{Binding Summary}" FontWeight="SemiBold" VerticalAlignment="Center" IsVisible="{Binding HasProgram}" />
+        </Grid>
+
+        <!-- ░░ Generar o importar los DB marcados ░░ -->
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" Margin="0,12,0,0"
+                    IsVisible="{Binding HasSequences}">
+            <Button Command="{Binding GenerateCommand}"
+                    ToolTip.Tip="{l:T 'Deja un XML por cada DB marcado en el árbol, listo para importar en TIA.'}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:Icon Kind="file-code" />
+                    <TextBlock Text="{Binding GenerateText}" />
+                </StackPanel>
+            </Button>
+            <Button Classes="accent" Command="{Binding ImportCommand}"
+                    ToolTip.Tip="{l:T 'Sobrescribe en el proyecto conectado los DB marcados en el árbol.'}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:Icon Kind="upload" />
+                    <TextBlock Text="{Binding ImportText}" />
+                </StackPanel>
+            </Button>
         </StackPanel>
-    </Grid>
+
+        <Grid ColumnDefinitions="300,Auto,*" IsVisible="{Binding HasSequences}">
+            <!-- ░░ Secuencias por OM; la casilla marca qué DB se generan ░░ -->
+            <Border Classes="card" Padding="4">
+                <TreeView ItemsSource="{Binding Tree}" SelectedItem="{Binding SelectedNode}">
+                    <TreeView.ItemTemplate>
+                        <TreeDataTemplate DataType="vm:ExpectedNode" ItemsSource="{Binding Children}">
+                            <!-- Las pastillas van delante del nombre para que no las recorte el ancho del árbol -->
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <CheckBox IsVisible="{Binding IsSequence}" IsChecked="{Binding Sequence.IsChecked}" IsEnabled="{Binding Sequence.CanGenerate}"
+                                          MinWidth="0" Padding="0" VerticalAlignment="Center"
+                                          ToolTip.Tip="{l:T 'Generar o importar este DB'}" AutomationProperties.Name="{l:T 'Generar o importar este DB'}" />
+                                <!-- Solo en las secuencias: en un OM, Sequence es null y las pastillas se verían -->
+                                <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding IsSequence}" VerticalAlignment="Center">
+                                    <Border Classes="pill bad" IsVisible="{Binding Sequence.HasErrors}" ToolTip.Tip="{l:T 'Tiene errores de configuración'}">
+                                        <TextBlock Text="!" />
+                                    </Border>
+                                    <Border Classes="pill warn" IsVisible="{Binding Sequence.HasChanges}" ToolTip.Tip="{l:T 'Componentes que cambian en el DB'}">
+                                        <TextBlock Text="{Binding Sequence.ChangeText}" />
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Text="{Binding Text}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Text}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </TreeDataTemplate>
+                    </TreeView.ItemTemplate>
+                    <TreeView.Styles>
+                        <Style Selector="TreeViewItem" x:DataType="vm:ExpectedNode">
+                            <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                        </Style>
+                    </TreeView.Styles>
+                </TreeView>
+            </Border>
+
+            <GridSplitter Grid.Column="1" Width="14" ResizeDirection="Columns" Background="Transparent" />
+
+            <!-- ░░ Secuencia elegida ░░ -->
+            <Grid Grid.Column="2" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="10" DataContext="{Binding Selected}" x:DataType="vm:SequenceView"
+                  IsVisible="{Binding $parent[UserControl].((vm:DiagExpectedViewModel)DataContext).HasSequence}">
+                <StackPanel Spacing="6">
+                    <TextBlock Text="{Binding Title}" Classes="h2" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+                    <!-- Leyenda de colores -->
+                    <WrapPanel Orientation="Horizontal">
+                        <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,0,14,0">
+                            <Border Classes="swatch" Background="{DynamicResource App.WarnSoft}" />
+                            <TextBlock Classes="label" Text="{l:T 'Cambia en el DB'}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,0,14,0">
+                            <Border Classes="swatch" Background="{DynamicResource App.AccentSoft}" />
+                            <TextBlock Classes="label" Text="{l:T 'Sale de una rama: revísalo'}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,0,14,0">
+                            <Border Classes="swatch" Background="{DynamicResource App.VariantSoft}" />
+                            <TextBlock Classes="label" Text="{l:T 'Depende del modo: va por AWL'}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,0,14,0">
+                            <Border Classes="swatch" BorderBrush="{DynamicResource App.Bad}" BorderThickness="1" />
+                            <TextBlock Classes="label" Text="{l:T 'No está claro: decide tú'}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Classes="label" VerticalAlignment="Center"
+                                   Text="{l:T 'Clic: elegir el valor · Tecla: escribir la letra · Supr: sin vigilar · Subrayado: cambiado a mano'}" />
+                    </WrapPanel>
+                </StackPanel>
+
+                <!-- Errores de configuración y aviso de AWL -->
+                <StackPanel Grid.Row="1" Spacing="6">
+                    <ItemsControl ItemsSource="{Binding Warnings}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,1">
+                                    <c:Icon Kind="alert" Width="15" Height="15" Foreground="{DynamicResource App.Bad}" VerticalAlignment="Top" />
+                                    <TextBlock Text="{Binding}" Foreground="{DynamicResource App.Bad}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasNote}">
+                        <c:Icon Kind="info" Width="15" Height="15" Foreground="{DynamicResource App.TextMuted}" VerticalAlignment="Top" />
+                        <TextBlock Text="{Binding Note}" Classes="muted" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Border Classes="tip" IsVisible="{Binding HasVariants}">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <c:Icon Kind="file-code" Width="15" Height="15" Foreground="{DynamicResource App.AccentText}" VerticalAlignment="Top" Margin="0,1,0,0" />
+                            <TextBlock Classes="muted" Foreground="{DynamicResource App.AccentText}" TextWrapping="Wrap" Text="{Binding VariantsText}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Sensores que usa la secuencia y no tienen objeto de layout -->
+                <Expander Grid.Row="2" IsVisible="{Binding HasUnlinked}" HorizontalAlignment="Stretch"
+                          Header="{l:T 'Sensores y válvulas de la secuencia sin objeto de layout'}">
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="muted" TextWrapping="Wrap"
+                                   Text="{l:T 'Los vigila algún paso pero ninguna llamada de layout los usa. Añadirlos al DB solo sirve si después los llamas desde el FB de layout.'}" />
+                        <ItemsControl ItemsSource="{Binding Unlinked}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="core:UnlinkedSignal">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Margin="0,2">
+                                        <TextBlock Text="{Binding Component.Target.Member}" Classes="mono" VerticalAlignment="Center" />
+                                        <Button Grid.Column="1" Classes="ghost"
+                                                Command="{Binding $parent[ItemsControl].((vm:SequenceView)DataContext).AddUnlinkedCommand}" CommandParameter="{Binding}">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <c:Icon Kind="plus" />
+                                                <TextBlock Text="{l:T 'Añadir al DB'}" />
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Expander>
+
+                <!-- ░░ Tabla componentes × pasos: la columna de nombres se queda fija al desplazar ░░ -->
+                <Border Grid.Row="3" Classes="card" Padding="0" ClipToBounds="True">
+                    <Grid ColumnDefinitions="380,*" RowDefinitions="Auto,*">
+                        <Border Classes="rowname" Height="28">
+                            <TextBlock Classes="label" Text="{l:T 'Componente'}" VerticalAlignment="Center" />
+                        </Border>
+                        <ScrollViewer x:Name="HeaderScroll" Grid.Column="1" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                            <ItemsControl ItemsSource="{Binding Steps}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:StepColumn">
+                                        <Border Width="36" Height="28" BorderBrush="{DynamicResource App.Border}" BorderThickness="0,0,1,1" ToolTip.Tip="{Binding ToolTip}">
+                                            <TextBlock Text="{Binding Label}" Classes="label" FontSize="10.5" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+
+                        <ScrollViewer x:Name="NamesScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden">
+                            <ItemsControl ItemsSource="{Binding Rows}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ExpectedRowView">
+                                        <Border Classes="rowname">
+                                            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="6">
+                                                <c:Icon Kind="{Binding IconKind}" Width="14" Height="14"
+                                                        Foreground="{DynamicResource App.TextMuted}" VerticalAlignment="Center" ToolTip.Tip="{Binding KindText}" />
+                                                <TextBlock Grid.Column="1" Text="{Binding Member}" Classes="mono" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                                           ToolTip.Tip="{Binding CallText}" />
+                                                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                                    <Border Classes="pill bad" IsVisible="{Binding IsDuplicated}" ToolTip.Tip="{Binding DuplicatedToolTip}">
+                                                        <TextBlock Text="{l:T 'duplicado'}" />
+                                                    </Border>
+                                                    <Border Classes="pill" IsVisible="{Binding IsUnused}" ToolTip.Tip="{l:T 'Está en el DB pero ninguna llamada de layout lo usa: se conserva su valor.'}">
+                                                        <TextBlock Text="{l:T 'sin llamada'}" />
+                                                    </Border>
+                                                    <Border Classes="pill accent" IsVisible="{Binding IsAdded}">
+                                                        <TextBlock Text="{l:T 'nuevo'}" />
+                                                    </Border>
+                                                    <Border Classes="pill bad" IsVisible="{Binding HasRemoved}" ToolTip.Tip="{Binding RemovedToolTip}">
+                                                        <TextBlock Text="{Binding RemovedText}" />
+                                                    </Border>
+                                                    <Border Classes="pill bad" IsVisible="{Binding IsRemoved}">
+                                                        <TextBlock Text="{l:T 'se quita del DB'}" />
+                                                    </Border>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Button Classes="ghost" Padding="4,2" IsVisible="{Binding HasVariants}"
+                                                            Command="{Binding $parent[UserControl].((vm:DiagExpectedViewModel)DataContext).ShowAwlCommand}" CommandParameter="{Binding}"
+                                                            ToolTip.Tip="{l:T 'AWL para escribir los pasos que dependen del modo'}" AutomationProperties.Name="{l:T 'AWL'}">
+                                                        <TextBlock Text="AWL" FontSize="11" FontWeight="SemiBold" />
+                                                    </Button>
+                                                    <Button Classes="ghost" Padding="4,2" Command="{Binding ResetRowCommand}"
+                                                            ToolTip.Tip="{l:T 'Volver al calculado en toda la fila'}" AutomationProperties.Name="{l:T 'Volver al calculado en toda la fila'}">
+                                                        <c:Icon Kind="rotate-ccw" />
+                                                    </Button>
+                                                    <ToggleButton Classes="ghost" Padding="4,2" IsChecked="{Binding IsRemoved}" IsVisible="{Binding IsUnused}"
+                                                                  ToolTip.Tip="{l:T 'Quitar del DB (cambia su estructura)'}" AutomationProperties.Name="{l:T 'Quitar del DB (cambia su estructura)'}">
+                                                        <c:Icon Kind="trash" />
+                                                    </ToggleButton>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+
+                        <ScrollViewer x:Name="CellsScroll" Grid.Row="1" Grid.Column="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Rows}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ExpectedRowView">
+                                        <ItemsControl ItemsSource="{Binding Cells}" IsEnabled="{Binding IsKept}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <StackPanel Orientation="Horizontal" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:ExpectedCellRow">
+                                                    <Border Classes="cell" Classes.diff="{Binding IsDifferent}" Classes.branch="{Binding IsBranch}"
+                                                            Classes.variant="{Binding IsVariant}" Classes.unclear="{Binding IsUnclear}"
+                                                            ToolTip.Tip="{Binding ToolTip}" PointerPressed="OnCellPressed" KeyDown="OnCellKeyDown" TextInput="OnCellTextInput">
+                                                        <TextBlock Text="{Binding Text}" Classes.edited="{Binding IsEdited}" />
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </DockPanel>
 </UserControl>
