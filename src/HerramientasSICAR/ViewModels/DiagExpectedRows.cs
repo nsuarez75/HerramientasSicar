@@ -274,7 +274,7 @@ namespace HerramientasSICAR.ViewModels
         public bool HasNote => Note != null;
         public bool HasUnlinked => Unlinked.Count > 0;
         public bool HasVariants => Rows.Any(r => r.HasVariants && r.IsKept);
-        public string VariantsText => L.T("{0} componente(s) tienen casillas que dependen del modo. Copia su AWL (botón AWL de su fila) en un segmento encima de su llamada en el FB de layout: sin él, esos pasos no se vigilan.",
+        public string VariantsText => L.T("{0} componente(s) tienen casillas que dependen del modo. «Importar en TIA» mete su AWL en el FB de layout, antes de su llamada (con «Generar XML» va en el XML del FB); el botón AWL de su fila lo enseña. Sin él, esos pasos no se vigilan.",
             Rows.Count(r => r.HasVariants && r.IsKept));
 
         /// <summary>Errores de configuración que hay que ver antes de generar.</summary>

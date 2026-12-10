@@ -10,6 +10,8 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Xml.Linq;
+using TiaConnector.Client;
 using TiaConnector.Contracts;
 
 namespace HerramientasSICAR.ViewModels
@@ -25,6 +27,9 @@ namespace HerramientasSICAR.ViewModels
     {
         private PlcProgram _program;
         private SignalModel _model;
+
+        // XML de los FB de layout leídos, por nombre.
+        private Dictionary<string, XDocument> _layouts = new Dictionary<string, XDocument>();
 
         // PLC del que se exportó el programa; null si se abrió una carpeta a mano.
         private string _plc;
@@ -127,11 +132,15 @@ namespace HerramientasSICAR.ViewModels
                 Loading = true;
                 try
                 {
-                    var (program, scan) = await Task.Run(() =>
+                    var (program, scan, layouts) = await Task.Run(() =>
                     {
                         var p = PlcProgram.Load(folder, editingLanguage);
-                        return (p, ExpectedScan.Run(p, ExpectedStateDb.LoadAll(folder)));
+                        var s = ExpectedScan.Run(p, ExpectedStateDb.LoadAll(folder));
+                        // Los FB de layout se guardan para meterles el AWL al generar sin TIA (la carpeta de TIA se borra).
+                        var blocks = s.SelectMany(q => q.Rows).Select(r => r.Component?.Block).OfType<string>().Distinct();
+                        return (p, s, LayoutAwlWriter.ReadBlocks(folder, blocks));
                     });
+                    _layouts = layouts;
                     _program = program;
                     _model = ExpectedScan.ModelOf(program);
                     Build(scan);
@@ -243,28 +252,48 @@ namespace HerramientasSICAR.ViewModels
                 return;
             string awl = AwlOf(row);
             await ToolContext.Dialogs.ShowCode(L.T("AWL de {0}", row.Member),
-                L.T("Pégalo en un segmento AWL nuevo encima de la llamada del componente en {0}. Escribe en el DB el estado esperado de los pasos que dependen del modo.", row.Row.Component.Block ?? "?"),
+                L.T("«Importar en TIA» lo mete solo en {0}, justo antes de la llamada del componente. Si lo copias a mano, pégalo ahí. Escribe en el DB el estado esperado de los pasos que dependen del modo.", row.Row.Component.Block ?? "?"),
                 awl);
         }
 
-        // Los AWL de los componentes de un mismo FB de layout se pegan en ese FB y sus etiquetas no pueden repetirse: se
-        // numeran seguidas por todo el FB, en el orden de las llamadas, y a cada componente le tocan las que siguen a las
-        // de los anteriores.
+        // El AWL de un componente con las mismas etiquetas que le pondrá «Importar en TIA»: numeradas seguidas por todo su FB
+        // de layout, en el orden de las llamadas, sin repetir las que el FB ya tiene.
         internal string AwlOf(ExpectedRowView row)
         {
             var block = row.Row.Component.Block;
-            var labels = new AwlLabels();
-            var sameBlock = _sequences.SelectMany(s => s.Rows)
-                .Where(r => r.HasVariants && r.Row.Component != null && r.Row.Component.Block == block)
-                .OrderBy(r => r.Row.Component.Network).ThenBy(r => r.Member, StringComparer.Ordinal);
-            foreach (var other in sameBlock)
+            var labels = block != null && _layouts.TryGetValue(block, out var xml)
+                ? new AwlLabels(LayoutAwlWriter.TakenLabels(xml))
+                : new AwlLabels();
+            foreach (var other in LayoutRows(block))
             {
-                string awl = ExpectedAwl.For(other.Row.Component, other.Variants(), labels);
+                string text = ExpectedAwl.For(other.Row.Component, other.Variants(), labels);
                 if (ReferenceEquals(other, row))
-                    return awl;
+                    return text;
             }
             return ExpectedAwl.For(row.Row.Component, row.Variants(), labels);
         }
+
+        // Filas con AWL de un FB de layout, en el orden de sus llamadas.
+        private List<ExpectedRowView> LayoutRows(string block) =>
+            _sequences.SelectMany(s => s.Rows)
+                .Where(r => !r.IsRemoved && r.Row.Component != null && r.Row.Component.Block == block && r.Variants().Count > 0)
+                .OrderBy(r => r.Row.Component.Network).ThenBy(r => r.Row.Component.Call)
+                .ToList();
+
+        private static LayoutAwl ToAwl(ExpectedRowView row) => new LayoutAwl(row.Row.Component, row.Variants());
+
+        // FB de layout que hay que reescribir al generar: los de las secuencias marcadas que tienen componentes con AWL o
+        // que ya llevan AWL generado (para quitarlo). Se reescriben con el AWL de todos sus componentes, también los de
+        // secuencias sin marcar: así el FB queda entero al día.
+        private List<string> LayoutBlocksToWrite() =>
+            Checked().SelectMany(s => s.Rows).Select(r => r.Row.Component?.Block).OfType<string>().Distinct()
+                .Where(b => LayoutRows(b).Count > 0 || (_layouts.TryGetValue(b, out var xml) && LayoutAwlWriter.HasGenerated(xml)))
+                .OrderBy(b => b, StringComparer.Ordinal)
+                .ToList();
+
+        // El FB con el AWL de sus componentes; problems: los que no se han podido meter.
+        private string LayoutXml(string block, XDocument xml, List<string> problems) =>
+            LayoutAwlWriter.ToXml(LayoutAwlWriter.Apply(xml, LayoutRows(block).Select(ToAwl), problems));
 
         // ------------------------------------------------------------------ Generar e importar
 
@@ -285,8 +314,28 @@ namespace HerramientasSICAR.ViewModels
 
             await ToolContext.Work(L.T("Generando…"), async () =>
             {
-                var files = await Task.Run(() => Write(folder));
-                ToolContext.ShowStatus(L.T("{0} DB generados en {1}.", files.Count, folder));
+                var problems = new List<string>();
+                var (files, layouts) = await Task.Run(() =>
+                {
+                    var dbs = Write(folder);
+                    int count = 0;
+                    foreach (var block in LayoutBlocksToWrite())
+                    {
+                        if (!_layouts.TryGetValue(block, out var xml))
+                        {
+                            problems.Add(L.T("{0}: no está en la carpeta leída; su AWL no se ha metido.", block));
+                            continue;
+                        }
+                        File.WriteAllText(Path.Combine(folder, FileRules.SafeName(block) + ".xml"), LayoutXml(block, xml, problems), new System.Text.UTF8Encoding(true));
+                        count++;
+                    }
+                    return (dbs, count);
+                });
+                ToolContext.SetFailures(problems);
+                string message = layouts == 0
+                    ? L.T("{0} DB generados en {1}.", files.Count, folder)
+                    : L.T("{0} DB y {1} FB de layout con su AWL generados en {2}.", files.Count, layouts, folder);
+                ToolContext.ShowStatus(problems.Count == 0 ? message : message + " " + L.T("{0} con error (ver abajo).", problems.Count), error: problems.Count > 0);
             });
         }
 
@@ -297,11 +346,13 @@ namespace HerramientasSICAR.ViewModels
             if (plc == null)
                 return;
             var checkedSequences = Checked().ToList();
-            bool accepted = await ToolContext.Dialogs.Confirm(L.T("Importar en TIA"),
-                L.T("Se van a sobrescribir {0} DB de estado esperado en {1}:\n\n{2}\n\nCambian los valores de arranque: al cargar en el PLC, reinicializa esos DB para que tomen los nuevos.",
-                    checkedSequences.Count, plc, string.Join("\n", checkedSequences.Select(s => s.DbName))),
-                L.T("Importar"));
-            if (!accepted)
+            var layoutBlocks = LayoutBlocksToWrite();
+            string text = L.T("Se van a sobrescribir {0} DB de estado esperado en {1}:\n\n{2}\n\nCambian los valores de arranque: al cargar en el PLC, reinicializa esos DB para que tomen los nuevos.",
+                checkedSequences.Count, plc, string.Join("\n", checkedSequences.Select(s => s.DbName)));
+            if (layoutBlocks.Count > 0)
+                text += "\n\n" + L.T("Y se mete el AWL de los pasos que dependen del modo antes de la llamada de cada componente en {0} FB de layout (lo demás del FB no cambia; el AWL generado antes se sustituye):\n\n{1}",
+                    layoutBlocks.Count, string.Join("\n", layoutBlocks));
+            if (!await ToolContext.Dialogs.Confirm(L.T("Importar en TIA"), text, L.T("Importar")))
                 return;
 
             await ToolContext.Work(L.T("Importando…"), async () =>
@@ -310,13 +361,35 @@ namespace HerramientasSICAR.ViewModels
                 {
                     var files = await Task.Run(() => Write(temp.Path));
                     var tia = await ToolContext.TiaAsync();
+                    var progress = ToolContext.TiaProgress();
                     var result = await tia.ImportBlocksAsync(new ImportBlocksArgs
                     {
-                        // Los DB ya existen: se importan encima, en su carpeta.
+                        // Los DB ya existen: se importan encima, en su carpeta. Se compila al final, con los FB.
                         Files = files.Select(f => new ImportFile { Path = f, Plc = plc, UseExistingFolder = true }).ToList(),
-                        CompileAfter = true,
-                    }, ToolContext.TiaProgress());
-                    ToolContext.ShowResult(result, L.T("{0} DB importados en {1}. Guarda el proyecto en TIA y reinicializa esos DB al cargar.", result.Succeeded, plc), importing: true);
+                        CompileAfter = layoutBlocks.Count == 0,
+                    }, progress);
+                    var failures = TiaTexts.Failures(result, importing: true);
+                    int fbs = 0;
+                    if (layoutBlocks.Count > 0 && !result.Stopped)
+                    {
+                        // Los FB se exportan de TIA en ese momento (lo último que haya), se les mete el AWL y se importan encima.
+                        var tree = await tia.ReadTreeAsync(new[] { plc }, new string[0], progress);
+                        var wanted = new HashSet<string>(layoutBlocks, StringComparer.OrdinalIgnoreCase);
+                        var refs = tree.Plcs.SelectMany(p => BlockSearch.Find(p, (_, b) => wanted.Contains(b.Name))).ToList();
+                        failures.AddRange(layoutBlocks.Where(b => !refs.Any(r => r.Name.Equals(b, StringComparison.OrdinalIgnoreCase)))
+                            .Select(b => L.T("{0}: no está en {1}; su AWL no se ha metido.", b, plc)));
+                        var problems = new List<string>();
+                        var modified = await tia.ModifyBlocksAsync(refs,
+                            (block, xml) => Task.FromResult(LayoutXml(block.Name, XDocument.Parse(xml), problems)), compile: true, progress);
+                        fbs = modified.Succeeded;
+                        failures.AddRange(problems);
+                        failures.AddRange(TiaTexts.Failures(modified, importing: true));
+                    }
+                    ToolContext.SetFailures(failures);
+                    string message = fbs == 0
+                        ? L.T("{0} DB importados en {1}. Guarda el proyecto en TIA y reinicializa esos DB al cargar.", result.Succeeded, plc)
+                        : L.T("{0} DB y {1} FB de layout importados en {2}. Guarda el proyecto en TIA y reinicializa esos DB al cargar.", result.Succeeded, fbs, plc);
+                    ToolContext.ShowStatus(failures.Count == 0 ? message : message + " " + L.T("{0} con error (ver abajo).", failures.Count), error: failures.Count > 0);
                 }
             });
         }

@@ -184,8 +184,8 @@ namespace HerramientasSICAR
             ["Valores en pasos que no existen o son manuales:"] = "Values in steps that do not exist or are manual:",
             ["Varias llamadas de layout configuran este miembro:"] = "Several layout calls configure this member:",
             ["segmento {0}"] = "network {0}",
-            ["{0} componente(s) tienen casillas que dependen del modo. Copia su AWL (botón AWL de su fila) en un segmento encima de su llamada en el FB de layout: sin él, esos pasos no se vigilan."] =
-                "{0} component(s) have cells that depend on the mode. Copy their STL (STL button on their row) into a network above their call in the layout FB: without it, those steps are not monitored.",
+            ["{0} componente(s) tienen casillas que dependen del modo. «Importar en TIA» mete su AWL en el FB de layout, antes de su llamada (con «Generar XML» va en el XML del FB); el botón AWL de su fila lo enseña. Sin él, esos pasos no se vigilan."] =
+                "{0} component(s) have cells that depend on the mode. «Import into TIA» inserts their STL into the layout FB, before their call (with «Generate XML» it goes into the FB's XML); the STL button on their row shows it. Without it, those steps are not monitored.",
             ["El proyecto no tiene el DB {0}: las llamadas de layout apuntan a él pero no se puede generar."] =
                 "The project does not have DB {0}: the layout calls point to it but it cannot be generated.",
             ["El PLC no tiene el FB de secuencia {0}: los miembros del DB no tienen pasos con los que calcularse y no se puede generar."] =
@@ -205,8 +205,17 @@ namespace HerramientasSICAR
                 "You have changed values or components by hand that have not been generated or imported yet. If you scan again, they are lost.",
             ["Escanear igualmente"] = "Scan anyway",
             ["AWL de {0}"] = "STL of {0}",
-            ["Pégalo en un segmento AWL nuevo encima de la llamada del componente en {0}. Escribe en el DB el estado esperado de los pasos que dependen del modo."] =
-                "Paste it into a new STL network above the component's call in {0}. It writes into the DB the expected state of the steps that depend on the mode.",
+            ["«Importar en TIA» lo mete solo en {0}, justo antes de la llamada del componente. Si lo copias a mano, pégalo ahí. Escribe en el DB el estado esperado de los pasos que dependen del modo."] =
+                "«Import into TIA» inserts it by itself into {0}, right before the component's call. If you copy it by hand, paste it there. It writes into the DB the expected state of the steps that depend on the mode.",
+            ["{0}: no está en la carpeta leída; su AWL no se ha metido."] = "{0}: it is not in the folder that was read; its STL was not inserted.",
+            ["{0} DB y {1} FB de layout con su AWL generados en {2}."] = "{0} DBs and {1} layout FBs with their STL generated in {2}.",
+            ["Y se mete el AWL de los pasos que dependen del modo antes de la llamada de cada componente en {0} FB de layout (lo demás del FB no cambia; el AWL generado antes se sustituye):\n\n{1}"] =
+                "And the STL of the steps that depend on the mode is inserted before each component's call in {0} layout FBs (the rest of the FB does not change; STL generated before is replaced):\n\n{1}",
+            ["{0}: no está en {1}; su AWL no se ha metido."] = "{0}: it is not in {1}; its STL was not inserted.",
+            ["{0} DB y {1} FB de layout importados en {2}. Guarda el proyecto en TIA y reinicializa esos DB al cargar."] =
+                "{0} DBs and {1} layout FBs imported into {2}. Save the project in TIA and reinitialize those DBs when downloading.",
+            ["{0}: no se encuentra su llamada en una red AWL de {1}."] = "{0}: its call is not found in an STL network of {1}.",
+            ["{0}: no se sabe escribir el operando {1} en el XML; copia su AWL a mano."] = "{0}: the operand {1} cannot be written into the XML; copy its STL by hand.",
             ["Carpeta donde dejar los XML de los DB"] = "Folder for the DB XML files",
             ["{0} DB generados en {1}."] = "{0} DBs generated in {1}.",
             ["Se van a sobrescribir {0} DB de estado esperado en {1}:\n\n{2}\n\nCambian los valores de arranque: al cargar en el PLC, reinicializa esos DB para que tomen los nuevos."] =

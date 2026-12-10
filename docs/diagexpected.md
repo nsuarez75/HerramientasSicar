@@ -77,8 +77,9 @@ Para cada paso **automático** (los pasos manuales llevan `#Sequence.limitManual
   calculado» por casilla y por fila.
 - Por fila: pastilla con los valores que se borran (pasos que no existen o son manuales), «duplicado», «sin llamada»
   (se conserva su valor y se puede quitar del DB), «nuevo», y el botón **AWL** si tiene casillas variantes.
-- **Generar XML (N)…** deja los DB marcados en una carpeta; **Importar en TIA (N)** los sobrescribe en el proyecto
-  conectado y los compila. Hay que reinicializar esos DB al cargar en el PLC.
+- **Generar XML (N)…** deja los DB marcados en una carpeta, y los FB de layout de esas secuencias con su AWL;
+  **Importar en TIA (N)** sobrescribe los DB en el proyecto conectado, mete el AWL en los FB de layout y compila. Hay que
+  reinicializar esos DB al cargar en el PLC.
 - Lo editado a mano vive hasta generar o importar; antes de volver a escanear se pregunta.
 
 ## DB generado
@@ -89,11 +90,18 @@ borran).
 
 ## AWL de las casillas variantes
 
-Uno por componente, para pegar en un segmento AWL nuevo encima de su llamada en el FB de layout. Los pasos con las
-mismas condiciones van juntos; si no se cumple ninguna condición, el paso queda sin vigilar. El único comentario es
-«// Generacion dinamica de estados del sensor X».
+Uno por componente, dentro de la red AWL de su llamada en el FB de layout, justo antes de ella (y de los comentarios que
+la encabezan, «--- SENSOR 3 ---»). Los pasos con las mismas condiciones van juntos; si no se cumple ninguna condición, el
+paso queda sin vigilar. Empieza con el comentario «// Generacion dinamica de estados del sensor X», el único, y acaba en
+una línea vacía.
 
-Las etiquetas de salto de AWL tienen 4 caracteres como mucho y no se pueden repetir en un FB, y los AWL de todos los
-componentes de un útil van en el mismo FB de layout. Por eso se numeran seguidas por todo el FB, en el orden de las
-llamadas (`W001…`, `M001…` el primero; el siguiente sigue donde acabó).
-Si se pegan AWL de escaneos distintos, hay que pegarlos todos del mismo escaneo.
+- **Importar en TIA** exporta en ese momento los FB de layout de las secuencias marcadas, les mete el AWL e importa
+  encima; lo demás del FB no cambia. Se reescriben con el AWL de todos sus componentes, también los de secuencias sin
+  marcar, para que el FB quede entero al día. **Generar XML** hace lo mismo con los FB leídos al escanear.
+- Al volver a generar se quitan los AWL generados antes (se reconocen por su comentario, hasta su línea vacía) y se
+  ponen los nuevos: no se duplica nada, y el de un componente que ya no tiene casillas variantes desaparece.
+- Las etiquetas (`W001…` para escribir, `M001…` para saltar a la condición siguiente) se numeran seguidas por todo el
+  FB, en el orden de las llamadas, saltándose las que el FB ya usa. El botón **AWL** de la fila enseña el mismo código.
+- Las señales se escriben como variables globales («"X-DegradadosActivos"», «"DB"."miembro"») o locales («#stat»). Una
+  dirección absoluta o con índice no se sabe escribir: ese componente se queda sin AWL y se avisa.
+- Probado el 2026-12-10 en el PLC2 (secuencia 97, `CallLayoutFixture28_FB`): importa y compila sin errores.

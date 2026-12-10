@@ -42,6 +42,9 @@ public sealed record LayoutComponent(ComponentKind Kind, ExpectedTarget Target)
 
     public int Network { get; init; }
 
+    // Orden de la llamada entre las del segmento.
+    public int Call { get; init; }
+
     public int? Sequence => ExpectedStateNames.SequenceOf(Target.Db);
 
     // Todos los sensores del componente.
@@ -75,11 +78,11 @@ public static class LayoutReader
         {
             foreach (var network in block.Networks)
             {
-                foreach (var call in network.Calls)
+                for (var i = 0; i < network.Calls.Count; i++)
                 {
-                    if (Read(call) is { } component)
+                    if (Read(network.Calls[i]) is { } component)
                     {
-                        components.Add(component with { Block = block.Name, Network = network.Index });
+                        components.Add(component with { Block = block.Name, Network = network.Index, Call = i });
                     }
                 }
             }

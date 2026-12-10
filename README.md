@@ -91,10 +91,11 @@ o detector de pieza) va con qué miembro de qué DB; el estado esperado de cada 
   depende del modo y lo que no está claro. Se edita con un desplegable que explica cada valor o escribiendo la letra.
 - Avisa de llamadas de layout duplicadas y de los sensores que vigila la secuencia sin objeto de layout (se pueden
   añadir al DB).
-- Las casillas que dependen del modo (degradados, tipos de pieza) van vacías en el DB y la app propone un AWL para
-  escribirlas en el PLC, que se pega encima de la llamada del componente.
-- **Generar XML** deja los DB marcados en una carpeta; **Importar en TIA** los sobrescribe en el proyecto conectado.
-  Al cargar en el PLC hay que reinicializar esos DB.
+- Las casillas que dependen del modo (degradados, tipos de pieza) van vacías en el DB y un AWL las escribe en el PLC,
+  justo antes de la llamada del componente en su FB de layout.
+- **Generar XML** deja los DB marcados en una carpeta, con los FB de layout que llevan AWL; **Importar en TIA** los
+  sobrescribe en el proyecto conectado y mete el AWL en los FB de layout (sin tocar lo demás). Al cargar en el PLC hay
+  que reinicializar esos DB.
 
 Reglas completas en [docs/diagexpected.md](docs/diagexpected.md).
 
