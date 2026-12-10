@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
+using HerramientasSICAR.Helpers;
 using TiaConnector.Contracts;
 
 namespace HerramientasSICAR.ViewModels
@@ -60,6 +61,27 @@ namespace HerramientasSICAR.ViewModels
             var chosen = await ToolContext.Dialogs.ChooseMany(title, L.T("¿De qué PLC? Se usa el primero que marques."),
                 plcs, plcs.Select((_, i) => i == 0).ToList(), accept, L.T("Cancelar"));
             return chosen == null || chosen.Count == 0 ? null : plcs[chosen[0]];
+        }
+
+        /// <summary>
+        /// Compila el software del PLC y exporta su programa entero a <paramref name="folder"/>. Se compila antes porque TIA
+        /// no exporta los bloques sin compilar y la herramienta leería el programa incompleto sin saberlo. Si hay errores
+        /// de compilación se exporta igual: los bloques que no compilan se quedan fuera y van en la lista de fallos,
+        /// detrás de un aviso con los errores.
+        /// </summary>
+        protected async Task<BatchResult> CompileAndExport(string plc, string folder, List<string> failures)
+        {
+            var tia = await ToolContext.TiaAsync();
+            var progress = ToolContext.TiaProgress();
+            var compiled = await tia.CompileAsync(new CompileArgs { Scope = CompileScope.Plc, Plc = plc }, progress);
+            if (compiled.State == CompileState.Error)
+            {
+                failures.Add(L.T("{0} tiene {1} error(es) de compilación: los bloques que no compilan no se leen.", plc, compiled.Errors));
+                failures.AddRange(compiled.Messages.Where(m => m.State == CompileState.Error).Select(m => $"{m.Path}: {m.Description}"));
+            }
+            var result = await tia.ExportProgramAsync(plc, folder, progress);
+            failures.AddRange(TiaTexts.Failures(result));
+            return result;
         }
 
         /// <summary>Vuelve a evaluar si los botones de la herramienta se pueden pulsar.</summary>

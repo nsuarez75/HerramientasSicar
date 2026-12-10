@@ -84,7 +84,7 @@ secuencias. Las llamadas a FB421 / FB422 de los FB de `07_Diagnosis/10_Layout_Fi
 o detector de pieza) va con qué miembro de qué DB; el estado esperado de cada uno en cada paso automático sale de
 `ilockAuto` y `transAuto`, siguiendo las marcas sumario hasta los FB Summary.
 
-- **Escanear el PLC desde TIA** exporta el programa entero a una carpeta temporal que se borra al leerla; **Abrir una
+- **Escanear el PLC desde TIA** compila el PLC (TIA no exporta lo que está sin compilar) y exporta el programa entero a una carpeta temporal que se borra al leerla; **Abrir una
   carpeta exportada…** lee una exportación ya hecha, sin conexión.
 - Por secuencia, una tabla componentes × pasos con el carácter que irá al DB (`h w H W` en válvulas, `1 0 + -` en
   detectores, espacio = sin vigilar), el valor que tiene hoy y en color lo que cambia, lo que sale de una rama, lo que

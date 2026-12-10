@@ -253,11 +253,10 @@ namespace HerramientasSICAR.ViewModels
                 var info = ToolContext.ProjectFile;
                 bool exported = false;
                 var skipped = new List<string>();
-                await ToolContext.Work(L.T("Exportando el programa de {0}…", plc), async () =>
+                await ToolContext.Work(L.T("Compilando y exportando el programa de {0}…", plc), async () =>
                 {
-                    // Bloques, tablas de variables y tipos, sin compilar nada: lo protegido o sin compilar se salta.
-                    var result = await (await ToolContext.TiaAsync()).ExportProgramAsync(plc, temp.Path, ToolContext.TiaProgress());
-                    skipped.AddRange(TiaTexts.Failures(result));
+                    // Bloques, tablas de variables y tipos: lo protegido o lo que no compila se salta.
+                    var result = await CompileAndExport(plc, temp.Path, skipped);
                     exported = !result.Stopped;
                     if (!exported)
                     {

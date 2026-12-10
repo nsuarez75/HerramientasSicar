@@ -64,7 +64,7 @@ Para cada paso **automático** (los pasos manuales llevan `#Sequence.limitManual
 
 ## Pantalla
 
-- **Escanear el PLC desde TIA** (exporta el programa entero a una carpeta temporal que se borra al leerla) o **Abrir
+- **Escanear el PLC desde TIA** (compila el PLC, porque TIA no exporta lo que está sin compilar, y exporta el programa entero a una carpeta temporal que se borra al leerla) o **Abrir
   una carpeta exportada…** (sin conexión).
 - Árbol OM → secuencias, con casilla para generar (marcada si hay cambios) y pastillas de errores y de componentes que
   cambian.

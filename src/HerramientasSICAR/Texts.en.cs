@@ -429,7 +429,8 @@ namespace HerramientasSICAR
             ["¿De qué PLC? Se usa el primero que marques."] = "Which PLC? The first one you tick is used.",
             ["Exportar"] = "Export",
             ["Cancelar"] = "Cancel",
-            ["Exportando el programa de {0}…"] = "Exporting the program of {0}…",
+            ["Compilando y exportando el programa de {0}…"] = "Compiling and exporting the program of {0}…",
+            ["{0} tiene {1} error(es) de compilación: los bloques que no compilan no se leen."] = "{0} has {1} compile error(s): blocks that do not compile are not read.",
             ["{0} · {1} (exportado de TIA)"] = "{0} · {1} (exported from TIA)",
             ["{0}. {1} objeto(s) no se han exportado (ver abajo): sus señales cuentan como libres."] =
                 "{0}. {1} object(s) were not exported (see below): their signals count as free.",
