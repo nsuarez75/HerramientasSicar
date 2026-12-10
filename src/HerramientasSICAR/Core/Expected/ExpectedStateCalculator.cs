@@ -93,8 +93,10 @@ public static class ExpectedStateCalculator
         var state = Cell(component, step, SectionKind.IlockAuto, model);
         // Si ilockAuto ya lo exige en la posición a la que «va» según transAuto, el componente ya está allí: no hay
         // tránsito (p. ej. una marca sumario del trans que, por una rama, vuelve a pedir la válvula en trabajo).
+        // No si algún camino de ilockAuto lo pide negado: así se programa el actuador que tiene que moverse a ese estado.
         if (transition.HasValue && state.HasValue && state.Value != ExpectedChars.Empty
-            && ExpectedChars.StateOf(transition.Value) == state.Value)
+            && ExpectedChars.StateOf(transition.Value) == state.Value
+            && !IlockNegates(component, step, state.Value, model))
         {
             return state;
         }
@@ -108,6 +110,33 @@ public static class ExpectedStateCalculator
         }
         // Ninguno da un valor; si alguno no estaba claro, se dice para revisarlo.
         return transition.Origin != ExpectedOrigin.None ? transition : state;
+    }
+
+    // ¿Pide algún camino de ilockAuto el componente fuera del estado dado? Para la válvula, un sensor de esa posición a 0
+    // o su marca «…-YA-W» / «…-YA-H» negada; para el detector, su sensor al contrario.
+    private static bool IlockNegates(LayoutComponent component, SequenceStep step, char state, SignalModel model)
+    {
+        if (!step.Sections.TryGetValue(SectionKind.IlockAuto, out var condition) || ConditionPaths.Of(condition, model) is not { } paths)
+        {
+            return false;
+        }
+        if (component.Kind == ComponentKind.PartPresent)
+        {
+            var on = state == ExpectedChars.On;
+            return component.Sensor != null && paths.Any(p => p.Signals.TryGetValue(component.Sensor, out var value) && value != on);
+        }
+        var work = state == ExpectedChars.Work;
+        var sensors = work ? component.WorkSensors : component.HomeSensors;
+        var position = work ? "W" : "H";
+        return paths.Any(p => p.Signals.Any(s => !s.Value && (sensors.Contains(s.Key) || IsPositionMarker(component, s.Key, position))));
+    }
+
+    // «"…-YA-W"» de la válvula «…-YA».
+    private static bool IsPositionMarker(LayoutComponent component, string signal, string position)
+    {
+        var match = ActuatorSignals.HomeWork().Match(signal.Trim('"'));
+        return match.Success && match.Groups[2].Value.Equals(position, StringComparison.OrdinalIgnoreCase)
+            && match.Groups[1].Value.Equals(component.Target.Member, StringComparison.Ordinal);
     }
 
     private static ExpectedCell Cell(LayoutComponent component, SequenceStep step, SectionKind section, SignalModel model)

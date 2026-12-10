@@ -130,6 +130,17 @@ public class ExpectedStateTests
     }
 
     [Fact]
+    public void Calculate_MovingValveWithIlockBranches_KeepsTransition()
+    {
+        // Una rama del ilock lleva el destino negado (se tiene que mover) y otra lo pide: sigue siendo «va a trabajo».
+        var ilock = Parallel(C("Mesa-YA-W", true), Series(C("Mesa-YA-W"), C("Mesa-Repetir")));
+        Assert.Equal('W', Calc(YA, ilock, C("Mesa-YA-W")).Value);
+        // Igual con un sensor de trabajo a 0.
+        var bySensor = Parallel(C("Mesa-YAZ1W", true), Series(C("Mesa-YA-W"), C("Mesa-Repetir")));
+        Assert.Equal('W', Calc(YA, bySensor, C("Mesa-YA-W")).Value);
+    }
+
+    [Fact]
     public void Calculate_ImpossibleBranch_IsDiscarded()
     {
         // Con la válvula en reposo, la rama «Cerrada» (válvula en trabajo) no se da: PP02 se exige siempre.

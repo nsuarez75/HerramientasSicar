@@ -52,7 +52,8 @@ Para cada paso **automático** (los pasos manuales llevan `#Sequence.limitManual
      destino negado en `ilockAuto` (para sincronizar solo si aún no ha llegado) y el destino en `transAuto`.
    - Salvo que `ilockAuto` ya lo exija en la posición a la que va (`w` y `W`, `1` y `+`…): ya está allí y vale el
      estado (`w`, `1`). Pasa cuando una marca sumario del trans vuelve a pedir las válvulas por una rama (secuencia 7,
-     paso 11 del PLC1).
+     paso 11 del PLC1). Nunca si algún camino de `ilockAuto` lo pide negado (`NO …-YA-W` o un sensor de trabajo a 0):
+     es el actuador que se mueve y vale el tránsito.
    - Una válvula solo tiene estado si se exigen **todos** sus sensores de reposo o de trabajo; un sensor a 0 no cuenta.
    - Todos los caminos piden lo mismo → ese valor.
    - Solo algunos lo piden (ramas en paralelo) y con el mismo valor → ese valor, marcado «sale de una rama» para revisar.
