@@ -22,12 +22,7 @@ public static class ExpectedAwl
         labels ??= new AwlLabels();
 
         var text = new StringBuilder();
-        text.AppendLine($"// DiagExpected: estado esperado que depende del modo de \"{component.Target.Member}\" ({component.Target.Db}).");
-        if (component.Block != null)
-        {
-            text.AppendLine($"// Pegar en un segmento AWL encima de su llamada en {component.Block}, segmento {component.Network}.");
-        }
-        text.AppendLine("// Si no se cumple ninguna condición, el paso queda sin vigilar (' ').");
+        text.AppendLine($"// Generacion dinamica de estados del sensor {component.Target.Member}");
         var body = new StringBuilder();
         foreach (var group in steps.OrderBy(s => s.Key).GroupBy(s => Key(s.Value), s => s))
         {
@@ -35,7 +30,6 @@ public static class ExpectedAwl
             var variants = group.First().Value.Where(v => v.Value != ExpectedChars.Empty).ToList();
             var write = Label('W', ++labels.Writes);
             body.AppendLine();
-            body.AppendLine("// " + string.Join(", ", numbers.Select(n => "S" + n.ToString("000", CultureInfo.InvariantCulture))));
 
             string? pending = null;
             foreach (var value in variants.GroupBy(v => v.Value))

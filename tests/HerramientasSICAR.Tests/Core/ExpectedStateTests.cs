@@ -198,8 +198,8 @@ public class ExpectedStateTests
         var awl = ExpectedAwl.For(PP01 with { Block = "CallLayoutFixture01_FB", Network = 3 },
             new Dictionary<int, IReadOnlyList<ExpectedVariant>> { [5] = cell.Variants, [10] = cell.Variants });
 
-        Assert.Contains("CallLayoutFixture01_FB, segmento 3", awl);
-        Assert.Contains("// S005, S010", awl);
+        Assert.StartsWith("// Generacion dinamica de estados del sensor Mesa-PP01", awl);
+        Assert.Single(awl.Split('\n'), l => l.TrimStart().StartsWith("//"));
         Assert.Contains("AN    \"Mesa-Degradado\"", awl);
         Assert.Contains("L     '1'", awl);
         Assert.Contains("L     '0'", awl);

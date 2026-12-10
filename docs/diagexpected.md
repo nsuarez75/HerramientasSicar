@@ -90,7 +90,8 @@ borran).
 ## AWL de las casillas variantes
 
 Uno por componente, para pegar en un segmento AWL nuevo encima de su llamada en el FB de layout. Los pasos con las
-mismas condiciones van juntos; si no se cumple ninguna condición, el paso queda sin vigilar.
+mismas condiciones van juntos; si no se cumple ninguna condición, el paso queda sin vigilar. El único comentario es
+«// Generacion dinamica de estados del sensor X».
 
 Las etiquetas de salto de AWL tienen 4 caracteres como mucho y no se pueden repetir en un FB, y los AWL de todos los
 componentes de un útil van en el mismo FB de layout. Por eso se numeran seguidas por todo el FB, en el orden de las
