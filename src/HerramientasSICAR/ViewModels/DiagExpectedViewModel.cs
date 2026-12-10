@@ -364,9 +364,10 @@ namespace HerramientasSICAR.ViewModels
                     var progress = ToolContext.TiaProgress();
                     var result = await tia.ImportBlocksAsync(new ImportBlocksArgs
                     {
-                        // Los DB ya existen: se importan encima, en su carpeta. Se compila al final, con los FB.
+                        // Los DB ya existen: se importan encima, en su carpeta. Se compilan ya: los FB de layout que escriben en
+                        // ellos no compilan contra un DB recién importado sin compilar.
                         Files = files.Select(f => new ImportFile { Path = f, Plc = plc, UseExistingFolder = true }).ToList(),
-                        CompileAfter = layoutBlocks.Count == 0,
+                        CompileAfter = true,
                     }, progress);
                     var failures = TiaTexts.Failures(result, importing: true);
                     int fbs = 0;
