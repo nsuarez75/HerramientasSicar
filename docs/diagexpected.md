@@ -94,5 +94,5 @@ mismas condiciones van juntos; si no se cumple ninguna condición, el paso queda
 
 Las etiquetas de salto de AWL tienen 4 caracteres como mucho y no se pueden repetir en un FB, y los AWL de todos los
 componentes de un útil van en el mismo FB de layout. Por eso se numeran seguidas por todo el FB, en el orden de las
-llamadas (`W001…`, `M001…` el primero; el siguiente sigue donde acabó). La cabecera de cada AWL dice qué etiquetas usa.
+llamadas (`W001…`, `M001…` el primero; el siguiente sigue donde acabó).
 Si se pegan AWL de escaneos distintos, hay que pegarlos todos del mismo escaneo.

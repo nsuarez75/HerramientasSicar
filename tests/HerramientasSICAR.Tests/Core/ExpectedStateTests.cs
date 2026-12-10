@@ -220,7 +220,7 @@ public class ExpectedStateTests
         var all = Declared(first).Concat(Declared(second)).ToList();
         Assert.NotEmpty(Declared(second));
         Assert.Equal(all.Count, all.Distinct().Count());
-        Assert.Contains("// Etiquetas W002 y M003–M004", second);
+        Assert.Contains("W002:", second);
     }
 
     [Fact]

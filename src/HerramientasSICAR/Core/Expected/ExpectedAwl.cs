@@ -20,8 +20,6 @@ public static class ExpectedAwl
         AwlLabels? labels = null)
     {
         labels ??= new AwlLabels();
-        var firstWrite = labels.Writes + 1;
-        var firstSkip = labels.Skips + 1;
 
         var text = new StringBuilder();
         text.AppendLine($"// DiagExpected: estado esperado que depende del modo de \"{component.Target.Member}\" ({component.Target.Db}).");
@@ -79,24 +77,8 @@ public static class ExpectedAwl
                 pending = null;
             }
         }
-        var used = new List<string>();
-        if (labels.Writes >= firstWrite)
-        {
-            used.Add(Range('W', firstWrite, labels.Writes));
-        }
-        if (labels.Skips >= firstSkip)
-        {
-            used.Add(Range('M', firstSkip, labels.Skips));
-        }
-        if (used.Count > 0)
-        {
-            text.AppendLine($"// Etiquetas {string.Join(" y ", used)}: no se repiten en los AWL de los demás componentes de este FB.");
-        }
         return text.Append(body).ToString();
     }
-
-    private static string Range(char prefix, int from, int to) =>
-        from == to ? Label(prefix, from) : Label(prefix, from) + "–" + Label(prefix, to);
 
     // Línea con la etiqueta delante si la hay: «M001: L     ' '».
     private static string Line(string? label, string instruction, string operand) =>
