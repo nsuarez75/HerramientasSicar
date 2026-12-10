@@ -241,10 +241,29 @@ namespace HerramientasSICAR.ViewModels
         {
             if (row?.Row.Component == null)
                 return;
-            string awl = ExpectedAwl.For(row.Row.Component, row.Variants());
+            string awl = AwlOf(row);
             await ToolContext.Dialogs.ShowCode(L.T("AWL de {0}", row.Member),
                 L.T("Pégalo en un segmento AWL nuevo encima de la llamada del componente en {0}. Escribe en el DB el estado esperado de los pasos que dependen del modo.", row.Row.Component.Block ?? "?"),
                 awl);
+        }
+
+        // Los AWL de los componentes de un mismo FB de layout se pegan en ese FB y sus etiquetas no pueden repetirse: se
+        // numeran seguidas por todo el FB, en el orden de las llamadas, y a cada componente le tocan las que siguen a las
+        // de los anteriores.
+        internal string AwlOf(ExpectedRowView row)
+        {
+            var block = row.Row.Component.Block;
+            var labels = new AwlLabels();
+            var sameBlock = _sequences.SelectMany(s => s.Rows)
+                .Where(r => r.HasVariants && r.Row.Component != null && r.Row.Component.Block == block)
+                .OrderBy(r => r.Row.Component.Network).ThenBy(r => r.Member, StringComparer.Ordinal);
+            foreach (var other in sameBlock)
+            {
+                string awl = ExpectedAwl.For(other.Row.Component, other.Variants(), labels);
+                if (ReferenceEquals(other, row))
+                    return awl;
+            }
+            return ExpectedAwl.For(row.Row.Component, row.Variants(), labels);
         }
 
         // ------------------------------------------------------------------ Generar e importar

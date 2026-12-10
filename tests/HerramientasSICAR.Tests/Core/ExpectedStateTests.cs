@@ -192,6 +192,23 @@ public class ExpectedStateTests
     }
 
     [Fact]
+    public void Awl_ComponentsOfTheSameBlock_DoNotRepeatLabels()
+    {
+        var ilock = Parallel(Series(C("Mesa-Degradado", true), C("Mesa-PP01"), C("Mesa-PP02")),
+            Series(C("Mesa-Degradado"), C("Mesa-PP01", true), C("Mesa-PP02", true)));
+        var labels = new AwlLabels();
+        var first = ExpectedAwl.For(PP01, new Dictionary<int, IReadOnlyList<ExpectedVariant>> { [5] = Calc(PP01, ilock).Variants }, labels);
+        var second = ExpectedAwl.For(PP02, new Dictionary<int, IReadOnlyList<ExpectedVariant>> { [5] = Calc(PP02, ilock).Variants }, labels);
+
+        static List<string> Declared(string awl) => System.Text.RegularExpressions.Regex
+            .Matches(awl, @"^([A-Z]\d{3}):", System.Text.RegularExpressions.RegexOptions.Multiline).Select(m => m.Groups[1].Value).ToList();
+        var all = Declared(first).Concat(Declared(second)).ToList();
+        Assert.NotEmpty(Declared(second));
+        Assert.Equal(all.Count, all.Distinct().Count());
+        Assert.Contains("// Etiquetas W002 y M003–M004", second);
+    }
+
+    [Fact]
     public void LayoutReader_Calls_GiveComponentsWithSensors()
     {
         static LadValue V(string name) => LadValue.Of(G(name));
