@@ -118,6 +118,18 @@ public class ExpectedStateTests
     }
 
     [Fact]
+    public void Calculate_AlreadyThereInIlock_IsStateNotTransition()
+    {
+        // Ilock exige la válvula en trabajo y una marca del trans vuelve a pedirla por una rama: ya está en trabajo.
+        var trans = Parallel(Series(C("Mesa-Cerrada"), C("Mesa-Soldar")), C("Mesa-Soldar", true));
+        Assert.Equal(new ExpectedCell('w', ExpectedOrigin.Logic), Calc(YA, C("Mesa-YA-W"), trans));
+        // Igual con un detector que ya está leyendo.
+        Assert.Equal(new ExpectedCell('1', ExpectedOrigin.Logic), Calc(PP01, C("Mesa-PP01"), C("Mesa-PresenciaOK")));
+        // Si el trans pide la otra posición, manda el trans.
+        Assert.Equal('H', Calc(YA, C("Mesa-YA-W"), C("Mesa-YA-H")).Value);
+    }
+
+    [Fact]
     public void Calculate_ImpossibleBranch_IsDiscarded()
     {
         // Con la válvula en reposo, la rama «Cerrada» (válvula en trabajo) no se da: PP02 se exige siempre.

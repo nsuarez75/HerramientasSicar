@@ -5,7 +5,8 @@ using System.Linq;
 // Estado esperado de un componente en cada paso automático de su secuencia (manual SICAR C18, 3.4.2): el estado de sus
 // sensores tal como lo vigila el paso en ilockAuto (estado) y en transAuto (tránsito). Si el paso vigila el componente
 // en los dos, manda transAuto, que es lo que espera para avanzar: el actuador que se mueve en el paso lleva su estado
-// destino negado en ilockAuto y el mismo estado en transAuto. El PERM no cuenta: son condiciones comunes a todos los
+// destino negado en ilockAuto y el mismo estado en transAuto. Si ilockAuto ya lo exige en ese estado, no hay tránsito
+// y vale el estado de ilockAuto. El PERM no cuenta: son condiciones comunes a todos los
 // pasos, no el estado del útil en uno. Los pasos manuales (los que programan limitManual) no se diagnostican.
 using HerramientasSICAR.Core.Sicar;
 
@@ -34,6 +35,16 @@ public static class ExpectedChars
         : [On, Off, Rising, Falling, Empty];
 
     public static bool IsValid(ComponentKind kind, char value) => For(kind).Contains(value);
+
+    // Estado en el que acaba un tránsito (H → h, W → w, + → 1, - → 0); los estados se quedan igual.
+    public static char StateOf(char value) => value switch
+    {
+        ToHome => Home,
+        ToWork => Work,
+        Rising => On,
+        Falling => Off,
+        _ => value,
+    };
 }
 
 // De dónde sale el valor calculado de una casilla.
@@ -79,11 +90,18 @@ public static class ExpectedStateCalculator
     public static ExpectedCell Calculate(LayoutComponent component, SequenceStep step, SignalModel model)
     {
         var transition = Cell(component, step, SectionKind.TransAuto, model);
+        var state = Cell(component, step, SectionKind.IlockAuto, model);
+        // Si ilockAuto ya lo exige en la posición a la que «va» según transAuto, el componente ya está allí: no hay
+        // tránsito (p. ej. una marca sumario del trans que, por una rama, vuelve a pedir la válvula en trabajo).
+        if (transition.HasValue && state.HasValue && state.Value != ExpectedChars.Empty
+            && ExpectedChars.StateOf(transition.Value) == state.Value)
+        {
+            return state;
+        }
         if (transition.HasValue)
         {
             return transition;
         }
-        var state = Cell(component, step, SectionKind.IlockAuto, model);
         if (state.HasValue)
         {
             return state;
