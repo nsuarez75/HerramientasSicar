@@ -287,6 +287,13 @@ namespace HerramientasSICAR.ViewModels
                     warnings.Add(L.T("El proyecto no tiene el DB {0}: las llamadas de layout apuntan a él pero no se puede generar.", Sequence.DbName));
                 warnings.AddRange(Rows.Where(r => r.IsDuplicated).Select(r =>
                     L.T("{0}: lo configuran {1} llamadas de layout. Cada componente necesita su propio miembro.", r.Member, r.Row.Calls.Count)));
+                foreach (var row in Rows.Where(r => r.Row.Component != null))
+                {
+                    var component = row.Row.Component;
+                    foreach (var sensor in component.HomeSensors.Intersect(component.WorkSensors).Distinct())
+                        warnings.Add(L.T("{0}: su llamada de layout ({1}, segmento {2}) tiene {3} en reposo y en trabajo. Revisa sus entradas Z…H / Z…W.",
+                            row.Member, component.Block, component.Network, sensor));
+                }
                 return warnings;
             }
         }

@@ -141,6 +141,21 @@ public class ExpectedStateTests
     }
 
     [Fact]
+    public void Calculate_SameSensorAsHomeAndWork_DoesNotEmptyTheStep()
+    {
+        // Llamada mal cableada (Z1H y Z1W al mismo sensor): el resto de componentes del paso se sigue calculando.
+        var wrong = new LayoutComponent(ComponentKind.Valve, new ExpectedTarget(Db, "Mesa-YB"))
+        {
+            HomeSensors = [Q("Mesa-YBZ1H")],
+            WorkSensors = [Q("Mesa-YBZ1H")],
+            Cylinders = [(Q("Mesa-YBZ1H"), Q("Mesa-YBZ1H"))],
+        };
+        var model = new SignalModel(Summary, [PP01, PP02, YA, wrong]);
+        var step = Step(5, Series(C("Mesa-YBZ1H"), C("Mesa-PP01")));
+        Assert.Equal('1', ExpectedStateCalculator.Calculate(PP01, step, model).Value);
+    }
+
+    [Fact]
     public void Calculate_ImpossibleBranch_IsDiscarded()
     {
         // Con la válvula en reposo, la rama «Cerrada» (válvula en trabajo) no se da: PP02 se exige siempre.

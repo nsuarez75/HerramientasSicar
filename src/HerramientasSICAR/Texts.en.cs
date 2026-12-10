@@ -192,6 +192,8 @@ namespace HerramientasSICAR
                 "The PLC does not have sequence FB {0}: the DB members have no steps to be calculated from and it cannot be generated.",
             ["{0}: lo configuran {1} llamadas de layout. Cada componente necesita su propio miembro."] =
                 "{0}: configured by {1} layout calls. Each component needs its own member.",
+            ["{0}: su llamada de layout ({1}, segmento {2}) tiene {3} en reposo y en trabajo. Revisa sus entradas Z…H / Z…W."] =
+                "{0}: its layout call ({1}, network {2}) has {3} both as home and as work. Check its Z…H / Z…W inputs.",
             ["Generar XML ({0})…"] = "Generate XML ({0})…",
             ["Importar en TIA ({0})"] = "Import into TIA ({0})",
             ["Escanear desde TIA"] = "Scan from TIA",

@@ -64,7 +64,9 @@ public sealed class SignalModel
         Definitions = definitions;
         var list = components.ToList();
         Sensors = new HashSet<string>(list.SelectMany(c => c.Sensors), StringComparer.Ordinal);
-        foreach (var (home, work) in list.SelectMany(c => c.Cylinders))
+        // Una llamada mal cableada con el mismo sensor en Z1H y Z1W no hace contrarias a la señal consigo misma: si no, todo
+        // camino que la pidiera sería imposible y el paso entero se quedaría sin calcular. Se avisa en la secuencia.
+        foreach (var (home, work) in list.SelectMany(c => c.Cylinders).Where(c => c.Home != c.Work))
         {
             Add(home, work);
             Add(work, home);
